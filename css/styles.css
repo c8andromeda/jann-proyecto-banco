@@ -78,3 +78,17 @@ a {
     text-decoration: none;
     color: var(--color-primary);
 }
+
+/* Sidebar */
+
+.sidebar {
+    background-color: var(--color-secondary);
+    color: var(--color-white);
+}
+
+.sidebar .nav-link {
+    color: var(--color-white);
+    font-size: var(--font-md);
+    padding: 10px 12px;
+    border-radius: var(--radius-default);
+}
