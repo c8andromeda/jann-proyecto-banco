@@ -41,3 +41,40 @@
     --radius-lg: 16px;
     --radius-xl: 20px;
 }
+
+
+/* Estilos generales */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-family);
+    font-size: var(--font-md);
+    background-color: var(--color-background);
+    color: var(--color-text);
+    line-height: 1.5;
+    min-height: 100vh;
+}
+
+h1 {
+    font-size: var(--font-xxl);
+    font-weight: 700;
+}
+
+h2 {
+    font-size: var(--font-xl);
+    font-weight: 700;
+}
+
+h3 {
+    font-size: var(--font-lg);
+    font-weight: 600;
+}
+
+a {
+    text-decoration: none;
+    color: var(--color-primary);
+}
