@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
 :root {
     /* Colores principales */
     --color-primary: #0057B8;
@@ -173,6 +175,10 @@ a {
     padding: 9px 12px;
 }
 
+.form-select {
+    padding-right: 32px;
+}
+
 .form-label {
     font-size: var(--font-sm);
     font-weight: 500;
@@ -186,7 +192,7 @@ a {
     box-shadow: 0 0 0 3px rgba(0, 87, 184, 0.1);
 }
 
-/*Validaciones formularios*/
+/* Validaciones formularios */
 
 .form-control.is-valid,
 .form-select.is-valid {
