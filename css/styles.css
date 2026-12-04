@@ -49,8 +49,8 @@
     --radius-xl: 20px;
 }
 
-
 /* Estilos generales */
+
 * {
     margin: 0;
     padding: 0;
@@ -103,7 +103,6 @@ a {
 .btn-menu {
     color: var(--color-secondary);
 }
-
 
 /* Estilos para botones */
 
@@ -241,4 +240,35 @@ a {
 .card.bg-primary .card-title,
 .card.bg-primary .card-text {
     color: var(--color-white);
+}
+
+/* Estilos para tablas */
+
+.table {
+    font-size: var(--font-sm);
+    --bs-table-bg: var(--color-white);
+    --bs-table-color: var(--color-text);
+    --bs-table-border-color: var(--color-border);
+    --bs-table-hover-bg: var(--color-background);
+}
+
+.table th {
+    background-color: var(--color-surface-low);
+    color: var(--color-text-secondary);
+    font-weight: 500;
+}
+
+.table th,
+.table td {
+    padding: 10px 16px;
+}
+
+/* Colores de ingresos y egresos */
+
+.text-success {
+    color: var(--color-success) !important;
+}
+
+.text-danger {
+    color: var(--color-error) !important;
 }
