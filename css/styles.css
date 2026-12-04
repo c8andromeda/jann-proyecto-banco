@@ -17,9 +17,11 @@
     --color-warning: #9B4500;
 
     /* Colores adicionales */
-    --color-accent-hover: #E6BD00;
     --color-success-hover: #00552D;
     --color-error-hover: #941515;
+    --color-primary-container: #D6E4FF;
+    --color-surface-low: #EFF1F4;
+    --color-surface: #E6E8EB;
 
     /* Tipografía */
     --font-family: 'Inter', sans-serif;
@@ -105,6 +107,14 @@ a {
 
 /* Estilos para botones */
 
+.btn {
+    font-size: var(--font-sm);
+    font-weight: 400;
+    border-radius: var(--radius-default);
+    padding: 7px var(--spacing-md);
+    line-height: 20px;
+}
+
 .btn-primary {
     --bs-btn-bg: var(--color-primary);
     --bs-btn-border-color: var(--color-primary);
@@ -113,19 +123,21 @@ a {
 }
 
 .btn-secondary {
-    --bs-btn-bg: var(--color-secondary);
-    --bs-btn-border-color: var(--color-secondary);
-    --bs-btn-hover-bg: var(--color-primary);
-    --bs-btn-hover-border-color: var(--color-primary);
+    --bs-btn-color: var(--color-primary);
+    --bs-btn-bg: var(--color-surface-low);
+    --bs-btn-border-color: var(--color-border);
+    --bs-btn-hover-color: var(--color-primary);
+    --bs-btn-hover-bg: var(--color-primary-container);
+    --bs-btn-hover-border-color: var(--color-border);
 }
 
-.btn-warning {
-    --bs-btn-color: var(--color-secondary);
-    --bs-btn-bg: var(--color-accent);
-    --bs-btn-border-color: var(--color-accent);
-    --bs-btn-hover-color: var(--color-secondary);
-    --bs-btn-hover-bg: var(--color-accent-hover);
-    --bs-btn-hover-border-color: var(--color-accent-hover);
+.btn-outline-secondary {
+    --bs-btn-color: var(--color-text-secondary);
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: var(--color-border);
+    --bs-btn-hover-color: var(--color-text-secondary);
+    --bs-btn-hover-bg: var(--color-surface-low);
+    --bs-btn-hover-border-color: var(--color-border);
 }
 
 .btn-success {
@@ -140,4 +152,93 @@ a {
     --bs-btn-border-color: var(--color-error);
     --bs-btn-hover-bg: var(--color-error-hover);
     --bs-btn-hover-border-color: var(--color-error-hover);
+}
+
+.btn:disabled {
+    color: var(--color-text-secondary);
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+    opacity: 1;
+}
+
+/* Estilos para formularios */
+
+.form-control,
+.form-select {
+    background-color: var(--color-white);
+    color: var(--color-text);
+    border-color: var(--color-border);
+    border-radius: var(--radius-default);
+    font-size: var(--font-sm);
+    font-weight: 400;
+    padding: 9px 12px;
+}
+
+.form-label {
+    font-size: var(--font-sm);
+    font-weight: 500;
+    color: var(--color-text);
+    margin-bottom: var(--spacing-xs);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(0, 87, 184, 0.1);
+}
+
+/*Validaciones formularios*/
+
+.form-control.is-valid,
+.form-select.is-valid {
+    border-color: var(--color-success);
+}
+
+.form-control.is-invalid,
+.form-select.is-invalid {
+    border-color: var(--color-error);
+}
+
+.valid-feedback {
+    color: var(--color-success);
+    font-size: var(--font-xs);
+}
+
+.invalid-feedback {
+    color: var(--color-error);
+    font-size: var(--font-xs);
+}
+
+/* Estilos para tarjetas */
+
+.card {
+    background-color: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-default);
+}
+
+.card-body {
+    padding: var(--spacing-lg);
+}
+
+.card-title {
+    color: var(--color-secondary);
+    font-size: var(--font-md);
+    font-weight: 500;
+}
+
+.card-text {
+    color: var(--color-text-secondary);
+    font-size: var(--font-sm);
+}
+
+.card.bg-primary {
+    background-color: var(--color-secondary) !important;
+    color: var(--color-white);
+    border: none;
+}
+
+.card.bg-primary .card-title,
+.card.bg-primary .card-text {
+    color: var(--color-white);
 }
