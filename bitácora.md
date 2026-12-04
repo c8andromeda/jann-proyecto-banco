@@ -2,7 +2,7 @@
 
 ### 1. Estructura de las páginas
 
-Utilicen el archivo `navbar.html` como plantilla para desarrollar sus respectivos módulos.
+Utilicen el archivo `plantilla.html` como plantilla para desarrollar sus respectivos módulos.
 
 Conserven las importaciones de Bootstrap, Bootstrap Icons, `styles.css` y `sidebar.js`, así como la estructura del sidebar y el botón hamburguesa.
 
@@ -12,7 +12,7 @@ El sidebar se genera automáticamente y ya cuenta con diseño responsive.
 
 ### 2. Botones
 
-Utilicen las siguientes clases de Bootstrap. Los estilos institucionales se aplicarán automáticamente.
+Utilicen las siguientes clases de Bootstrap. Los estilos se aplicarán automáticamente.
 
 | Clase | Uso |
 |---|---|
@@ -72,4 +72,55 @@ Eviten modificar directamente los estilos globales, ya que estos afectan a todos
 
 Utilicen las variables de colores, tipografía y espaciados disponibles en `:root` dentro de `styles.css`.
 
-**Nota:** Las funciones reutilizables de SweetAlert2 se encuentran pendientes de implementación.
+
+### 8. Alertas (SweetAlert2)
+
+Conserven el siguiente script en sus archivos HTML, antes de los módulos JavaScript:
+
+**Script para utilizar las alertas:** `<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>`
+
+
+Importen las funciones necesarias desde el archivo JavaScript de su módulo:
+
+`import { confirmar, mostrarError, mostrarExito } from "./alertas.js";`
+
+
+| Función | Uso |
+|---|---|
+| `confirmar(titulo, texto)` | Confirmar una operación|
+| `mostrarError(mensaje)` | Mostrar un error |
+| `mostrarExito(mensaje)` | Mostrar una operación exitosa |
+
+
+
+**Ejemplo de confirmación:**
+
+const respuesta = await confirmar(
+    "¿Confirmar transferencia?",
+    "¿Estás seguro de realizar esta operación?"
+);
+
+if (respuesta) {
+    // Ejecutar la operación
+}
+
+La función devuelve `true` si el usuario confirma y `false` si cancela. Si se utiliza dentro de otra función, esta debe ser async.
+
+
+
+**Ejemplo de error:**
+
+mostrarError("Saldo insuficiente");
+
+
+
+**Ejemplo de éxito:**
+
+mostrarExito("Transferencia realizada correctamente");
+
+No es necesario configurar nuevamente los colores, iconos o botones de las alertas.
+
+Verifiquen que las rutas de importación sean correctas y que sus archivos JavaScript se importen en el HTML con type="module".
+
+**El archivo pruebas.js es exclusivamente para la página de demostración y no debe importarse en los demás módulos.**
+
