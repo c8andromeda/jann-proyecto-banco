@@ -16,6 +16,11 @@
     --color-error: #BA1A1A;
     --color-warning: #9B4500;
 
+    /* Colores adicionales */
+    --color-accent-hover: #E6BD00;
+    --color-success-hover: #00552D;
+    --color-error-hover: #941515;
+
     /* Tipografía */
     --font-family: 'Inter', sans-serif;
 
@@ -93,6 +98,46 @@ a {
     border-radius: var(--radius-default);
 }
 
-.btn-menu{
+.btn-menu {
     color: var(--color-secondary);
+}
+
+
+/* Estilos para botones */
+
+.btn-primary {
+    --bs-btn-bg: var(--color-primary);
+    --bs-btn-border-color: var(--color-primary);
+    --bs-btn-hover-bg: var(--color-secondary);
+    --bs-btn-hover-border-color: var(--color-secondary);
+}
+
+.btn-secondary {
+    --bs-btn-bg: var(--color-secondary);
+    --bs-btn-border-color: var(--color-secondary);
+    --bs-btn-hover-bg: var(--color-primary);
+    --bs-btn-hover-border-color: var(--color-primary);
+}
+
+.btn-warning {
+    --bs-btn-color: var(--color-secondary);
+    --bs-btn-bg: var(--color-accent);
+    --bs-btn-border-color: var(--color-accent);
+    --bs-btn-hover-color: var(--color-secondary);
+    --bs-btn-hover-bg: var(--color-accent-hover);
+    --bs-btn-hover-border-color: var(--color-accent-hover);
+}
+
+.btn-success {
+    --bs-btn-bg: var(--color-success);
+    --bs-btn-border-color: var(--color-success);
+    --bs-btn-hover-bg: var(--color-success-hover);
+    --bs-btn-hover-border-color: var(--color-success-hover);
+}
+
+.btn-danger {
+    --bs-btn-bg: var(--color-error);
+    --bs-btn-border-color: var(--color-error);
+    --bs-btn-hover-bg: var(--color-error-hover);
+    --bs-btn-hover-border-color: var(--color-error-hover);
 }
