@@ -82,7 +82,7 @@ a {
 /* Sidebar */
 
 .sidebar {
-    background-color: var(--color-secondary);
+    background-color: var(--color-secondary) !important;
     color: var(--color-white);
 }
 
@@ -91,4 +91,8 @@ a {
     font-size: var(--font-md);
     padding: 10px 12px;
     border-radius: var(--radius-default);
+}
+
+.btn-menu{
+    color: var(--color-secondary);
 }

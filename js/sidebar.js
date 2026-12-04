@@ -1,10 +1,13 @@
 export function renderSidebar() {
-  const sidebar = document.getElementById("sidebar");
+    const sidebar = document.getElementById("sidebar");
 
-  sidebar.innerHTML = `
+    sidebar.innerHTML = `
                     <div class="d-flex align-items-center gap-2 p-4">
                     <img src="./img/logo.jpeg" alt="logo Banco Andrómeda" width="40px" height="40px" class="rounded">
                     <h2 class="fs-5 mb-0">Banco Andrómeda</h2>
+                    <button type="button" class="btn-close btn-close-white d-lg-none ms-auto"
+                    data-bs-dismiss="offcanvas" aria-label="Cerrar menú" data-bs-target="#sidebar">
+                    </button>
                 </div>
 
                 <nav class="d-flex flex-column alig p-3">
