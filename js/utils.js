@@ -1,0 +1,13 @@
+export function calcularEdad(fechaNacimiento) {
+    const hoy = new Date();
+    const nacimiento = new Date(fechaNacimiento + "T00:00:00");
+
+    let edad = hoy.getFullYear() - nacimiento.getFullYear();
+    const diferenciaMes = hoy.getMonth() - nacimiento.getMonth();
+
+    if (diferenciaMes < 0 || (diferenciaMes === 0 && hoy.getDate() < nacimiento.getDate())) {
+        edad--;
+    }
+
+    return edad;
+}
