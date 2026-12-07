@@ -16,3 +16,20 @@ export function guardarSesion(usuario) {
 
     sessionStorage.setItem(CLAVE_SESION, JSON.stringify(datosSesion));
 }
+
+
+// Devuelve el usuario que inició sesión, o null si no hay sesión.
+export function obtenerSesion() {
+    const datos = sessionStorage.getItem(CLAVE_SESION);
+
+    if (!datos) {
+        return null;
+    }
+
+    try {
+        return JSON.parse(datos);
+    } catch (error) {
+        sessionStorage.removeItem(CLAVE_SESION);
+        return null;
+    }
+}
