@@ -34,8 +34,15 @@ export function enmascararCuenta(numero) {
 
 // Formatea una fecha ISO al formato de Colombia
 export function formatearFecha(fechaISO) {
-    const date = new Date(fechaISO)
-    const dateFormated = new Intl.DateTimeFormat('es-CO').format(date);
+    const date = new Date(fechaISO);
+    const dateFormated = new Intl.DateTimeFormat('es-CO', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+    }).format(date);
 
     return dateFormated;
 }
