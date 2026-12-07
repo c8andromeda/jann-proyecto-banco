@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 
 <head>
     <meta charset="UTF-8">
@@ -8,81 +8,129 @@
         integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
     <link rel="stylesheet" href="../css/styles.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
-    <title>Deposito</title>
+    <title>Depósitos - Banco Andrómeda</title>
 </head>
 
 <body>
     <div class="container-fluid p-0">
-        <div class="row g-0 min-vh-100 ">
+        <div class="row g-0 min-vh-100">
             <!-- SIDEBAR -->
             <aside class="col-lg-2 sidebar d-flex flex-column offcanvas-lg offcanvas-start" id="sidebar" tabindex="-1"
                 aria-label="Menú principal">
-
-                <div class="offcanvas-header">
-                    <h5 class="offcanvas-title">Mi sitio</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"
-                        data-bs-target="#sidebar" aria-label="Cerrar menú"></button>
-                </div>
-
-                <div class="offcanvas-body d-flex flex-column p-3 ">
-                    <a href="../index.html" class="sidebar-brand mb-4"><span><img src="../img/logo.jpeg"
-                                style="width: 40px; height: 40px;" alt=""></span><span class="mx-2 text-white">Banco
-                            andromeda</span></a>
-
-                    <nav>
-                        <ul class="nav gap-1 flex-column">
-                            <li class="nav-item">
-                                <a class="nav-link active" href="index.html" aria-current="page">
-                                    <i class="bi bi-house me-2"></i>Inicio
-                                </a>
-                            </li>
-                            <a href="index.html" class="sidebar-brand mb-4 mx-2">
-                                <i class="bi bi-boxes me-2"></i>Depósitos
-                            </a>
-                        </ul>
-                    </nav>
-                </div>
-
-                <!-- CONTENIDO -->
-                <div class="col-12 col-lg-10">
-                    <button class="btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar"
-                        aria-controls="sidebar" aria-label="Abrir menú">
-                        <i class="bi bi-list fs-2 btn-menu"></i>
-
-                    </button>
-                </div>
             </aside>
-            <main class="col-lg-10 col-12 d-flex mt-5 justify-content-center">
-                <section>
-                    <div class="container">
-                        <div class="row">
-                            <div class="col-12">
-                                <h1>Depósitos</h1>
-                                <p>Selecciona una de tus cuentas propias en ingresa el monto en pesos colombianos</p>
-                                <form action="" class="form-control">
-                                    <label for="">Cuenta propia de destino</label>
-                                    <input type="text" name="" class="form-control"  id="">
 
-                                    <label for="">Monto a depositar (COP)</label>
-                                    <input type="number" name="" class="form-control"  id="">
+            <!-- CONTENIDO -->
+            <div class="col-12 col-lg-10">
+                <button class="btn d-lg-none m-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar"
+                    aria-controls="sidebar" aria-label="Abrir menú">
+                    <i class="bi bi-list fs-2 btn-menu"></i>
+                </button>
 
-                                    <button class="btn btn-primary mt-4"> Realizar deposito</button>
-                                </form>
+                <main class="container py-4 py-lg-5">
+                    <div class="row justify-content-center">
+                        <div class="col-12 col-md-10 col-lg-8 col-xl-6">
+                            <header class="mb-4">
+                                <h1 class="mb-1">Depósitos</h1>
+                                <p class="card-text mb-0">Selecciona una de tus cuentas propias e ingresa el monto en
+                                    pesos colombianos.</p>
+                            </header>
+
+                            <div id="alertaSesion" class="alert alert-warning d-none" role="alert">
+                                No hay una sesión activa. Inicia sesión para acceder a tus cuentas y realizar depósitos.
+                            </div>
+
+                            <div class="card" id="depositoCard">
+                                <div class="card-body">
+                                    <h2 class="card-title fs-5 mb-3">Nuevo depósito</h2>
+
+                                    <form id="depositoForm" novalidate>
+                                        <div class="mb-3">
+                                            <label for="cuentaSelect" class="form-label">Cuenta propia de destino</label>
+                                            <select id="cuentaSelect" class="form-select" required>
+                                                <option value="">Cargando cuentas...</option>
+                                            </select>
+                                            <div class="invalid-feedback" id="cuentaFeedback">
+                                                Selecciona una cuenta de destino válida.
+                                            </div>
+                                            <div id="saldoActualInfo" class="form-text d-none"></div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label for="montoInput" class="form-label">Monto a depositar (COP)</label>
+                                            <input type="number" id="montoInput" class="form-control" min="1" step="any"
+                                                inputmode="decimal" placeholder="Ej: 100000" required>
+                                            <div class="invalid-feedback" id="montoFeedback">
+                                                Ingresa un monto válido mayor a $0.
+                                            </div>
+                                        </div>
+
+                                        <button type="submit" id="btnDepositar" class="btn btn-primary w-100 mt-2">
+                                            Depositar
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <div class="card mt-4 d-none" id="comprobanteCard">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="bi bi-check-circle-fill text-success fs-4"></i>
+                                            <h2 class="card-title fs-5 mb-0">Comprobante de depósito</h2>
+                                        </div>
+                                        <span class="badge text-bg-success">Aprobado</span>
+                                    </div>
+
+                                    <div class="table-responsive">
+                                        <table class="table mb-3">
+                                            <tbody>
+                                                <tr>
+                                                    <th>Número de comprobante</th>
+                                                    <td class="text-end" id="compId">-</td>
+                                                </tr>
+                                                <tr>
+                                                    <th>Fecha y hora</th>
+                                                    <td class="text-end" id="compFecha">-</td>
+                                                </tr>
+                                                <tr>
+                                                    <th>Cuenta destino</th>
+                                                    <td class="text-end" id="compCuenta">-</td>
+                                                </tr>
+                                                <tr>
+                                                    <th>Descripción</th>
+                                                    <td class="text-end" id="compDescripcion">-</td>
+                                                </tr>
+                                                <tr>
+                                                    <th>Monto depositado</th>
+                                                    <td class="text-end fw-semibold text-success" id="compMonto">-</td>
+                                                </tr>
+                                                <tr>
+                                                    <th>Saldo anterior</th>
+                                                    <td class="text-end" id="compSaldoAnterior">-</td>
+                                                </tr>
+                                                <tr>
+                                                    <th>Nuevo saldo</th>
+                                                    <td class="text-end fw-bold" id="compSaldoNuevo">-</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <button type="button" id="btnNuevoDeposito" class="btn btn-secondary w-100">
+                                        Realizar otro depósito
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </section>
-            </main>
-
-
+                </main>
+            </div>
         </div>
-
-
     </div>
 
-    <!--  <script type="module" src="./js/pruebas.js"></script> -->
-    <script type="module" src="./js/sidebar.js"></script>
-    <!--<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script> -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script type="module" src="../js/sidebar.js"></script>
+    <script type="module" src="../js/depositar.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
         crossorigin="anonymous"></script>

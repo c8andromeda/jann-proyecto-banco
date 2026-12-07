@@ -120,9 +120,27 @@ export async function obtenerCuentaPorNumero(numero) {
 }
 
 
+// Recibe el ID de una cuenta y devuelve sus datos.
+export async function obtenerCuentaPorId(id) {
+    return await obtener(`accounts/${encodeURIComponent(id)}`);
+}
+
+
 // Recibe el ID de una cuenta y devuelve un arreglo con sus transacciones.
 export async function obtenerTransaccionesPorCuenta(cuentaId) {
     const transacciones = await obtener(`transactions?accountId=${encodeURIComponent(cuentaId)}`);
 
     return transacciones;
+}
+
+
+// Registra una nueva transacción en el historial y devuelve el movimiento creado.
+export async function registrarTransaccion(datos) {
+    const transaccion = {
+        ...datos,
+        targetAccount: datos.targetAccount ?? null,
+        date: datos.date || new Date().toISOString()
+    };
+
+    return await crear("transactions", transaccion);
 }
