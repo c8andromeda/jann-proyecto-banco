@@ -38,3 +38,19 @@ export function obtenerSesion() {
 export function borrarSesion() {
     sessionStorage.removeItem(CLAVE_SESION);
 }
+
+
+// Recibe los datos nuevos, los agrega a la sesión actual y la vuelve a guardar.
+export function actualizarSesion(datos) {
+    const sesion = obtenerSesion();
+
+    if (!sesion) {
+        return null;
+    }
+
+    Object.assign(sesion, datos);
+
+    guardarSesion(sesion);
+
+    return obtenerSesion();
+}
