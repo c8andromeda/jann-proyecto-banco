@@ -1,0 +1,18 @@
+// Nombre con el que se guarda la sesión en el navegador.
+const CLAVE_SESION = "sesion";
+
+
+// Recibe el usuario y guarda en sessionStorage solo los datos necesarios (sin la contraseña).
+export function guardarSesion(usuario) {
+    const datosSesion = {
+        id: usuario.id,
+        name: usuario.name,
+        document: usuario.document,
+        birthDate: usuario.birthDate,
+        email: usuario.email,
+        phone: usuario.phone,
+        role: usuario.role
+    };
+
+    sessionStorage.setItem(CLAVE_SESION, JSON.stringify(datosSesion));
+}
