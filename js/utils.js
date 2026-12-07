@@ -11,3 +11,9 @@ export function calcularEdad(fechaNacimiento) {
 
     return edad;
 }
+
+export function formatearMoneda(valor) {
+    const formated = Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(valor)
+
+    return formated;
+}
