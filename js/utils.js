@@ -17,3 +17,12 @@ export function formatearMoneda(valor) {
 
     return formated;
 }
+
+export function enmascararCuenta(numero) {
+    const cuenta = String(numero).replace(/̣\D/g, '')
+    if (cuenta.length < 10) {
+        return 'Número de cuenta no válido';
+    }
+
+    return `**** **** ${cuenta.slice(-4)}`
+}
