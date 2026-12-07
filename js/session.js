@@ -33,3 +33,8 @@ export function obtenerSesion() {
         return null;
     }
 }
+
+// Elimina la sesión guardada (se usa al cerrar sesión).
+export function borrarSesion() {
+    sessionStorage.removeItem(CLAVE_SESION);
+}
