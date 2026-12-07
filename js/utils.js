@@ -26,3 +26,10 @@ export function enmascararCuenta(numero) {
 
     return `**** **** ${cuenta.slice(-4)}`
 }
+
+export function formatearFecha(fechaISO) {
+    const date = new Date(fechaISO)
+    const dateFormated = new Intl.DateTimeFormat('es-CO').format(date);
+
+    return dateFormated;
+}
