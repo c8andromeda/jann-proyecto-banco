@@ -1,5 +1,6 @@
 import { obtener } from "./api.js";
 
+// Calcula la edad actual según la fecha de nacimiento
 export function calcularEdad(fechaNacimiento) {
     const hoy = new Date();
     const nacimiento = new Date(fechaNacimiento + "T00:00:00");
@@ -14,12 +15,14 @@ export function calcularEdad(fechaNacimiento) {
     return edad;
 }
 
+// Convierte un número a formato de pesos colombianos sin decimales
 export function formatearMoneda(valor) {
     const formated = Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(valor)
 
     return formated;
 }
 
+// Oculta la cuenta y deja visibles solo los últimos 4 dígitos
 export function enmascararCuenta(numero) {
     const cuenta = String(numero).replace(/̣\D/g, '')
     if (cuenta.length < 10) {
@@ -29,6 +32,7 @@ export function enmascararCuenta(numero) {
     return `**** **** ${cuenta.slice(-4)}`
 }
 
+// Formatea una fecha ISO al formato de Colombia
 export function formatearFecha(fechaISO) {
     const date = new Date(fechaISO)
     const dateFormated = new Intl.DateTimeFormat('es-CO').format(date);
@@ -36,6 +40,7 @@ export function formatearFecha(fechaISO) {
     return dateFormated;
 }
 
+// Crea un número de cuenta de 12 dígitos que no esté repetido
 export async function generarNumeroCuenta() {
     const data = await obtener('accounts');
 
