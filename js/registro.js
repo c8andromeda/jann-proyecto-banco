@@ -1,4 +1,5 @@
 import { obtener, obtenerUsuarioPorCorreo } from "./api.js";
+import { calcularEdad } from "./utils.js";
 import { mostrarError } from "./alertas.js";
 
 const formulario = document.getElementById("registroForm");
@@ -27,9 +28,20 @@ formulario.addEventListener("submit", async function (event) {
     const correoUsuario = correoElectronico.value.trim();
     const telefonoUsuario = telefono.value.trim();
     const contrasenaUsuario = contrasena.value;
+    const edadUsuario = calcularEdad(fechaUsuario);
 
     if (nombreUsuario === "") {
         mostrarError("Debes ingresar tu nombre.");
+        return;
+    }
+
+    if (edadUsuario < 0 || isNaN(edadUsuario)) {
+        mostrarError("Debes ingresar una fecha de nacimiento válida.");
+        return;
+    }
+
+    if (edadUsuario < 18) {
+        mostrarError("Debes ser mayor de edad para registrarte. Por favor, acércate a la oficina más cercana para recibir asesoría.");
         return;
     }
 
