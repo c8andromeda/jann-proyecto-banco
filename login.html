@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <title>Iniciar sesión</title>
+</head>
+
+<body>
+
+    <main class="container-fluid">
+        <div class="row min-vh-100">
+
+            
+            <section class="col-lg-5 d-none d-lg-flex flex-column justify-content-between p-5 login-panel">
+
+                <header class="d-flex align-items-center gap-2">
+                    <img src="img/logo.jpeg" alt="Logo Banco Andrómeda" width="40" height="40" class="rounded">
+                    <p class="fw-semibold mb-0">Banco Andrómeda</p>
+                </header>
+
+                <div>
+                    <span class="badge rounded-pill login-etiqueta mb-3">Simulador financiero en COP</span>
+                    <h1 class="mb-3">Gestiona tus cuentas y operaciones en un solo lugar.</h1>
+                    <p>Consulta saldos consolidados, realiza transferencias entre cuentas propias o a terceros y descarga tus comprobantes al instante.</p>
+                </div>
+
+                <p class="small mb-0">
+                    <i class="bi bi-shield-check"></i>
+                    Entorno educativo sin conexión a entidades reales. No ingreses contraseñas bancarias verdaderas.
+                </p>
+
+            </section>
+
+            
+            <section class="col-12 col-lg-7 d-flex justify-content-center align-items-center py-4">
+
+                <div class="col-12 col-sm-9 col-md-7 col-xl-6">
+                    <div class="card">
+                        <div class="card-body">
+
+                            <h2>Iniciar sesión</h2>
+                            <p class="card-text mb-4">Ingresa tu correo electrónico y contraseña para acceder a tu banca virtual.</p>
+
+                            <form id="loginForm">
+                                <div class="mb-3">
+                                    <label for="loginEmail" class="form-label">Correo electrónico</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                        <input type="email" class="form-control" id="loginEmail" required>
+                                    </div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label for="loginContrasena" class="form-label">Contraseña</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                                        <input type="password" class="form-control" id="loginContrasena" required>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary w-100">
+                                    Ingresar a mi cuenta
+                                    <i class="bi bi-arrow-right"></i>
+                                </button>
+                            </form>
+
+                            <hr>
+
+                            <div class="d-flex justify-content-between align-items-center">
+                                <p class="small mb-0">¿Aún no tienes usuario?</p>
+                                <a href="pages/registro.html" class="small">
+                                    Crear cuenta nueva
+                                    <i class="bi bi-person-plus"></i>
+                                </a>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
+        crossorigin="anonymous"></script>
+
+</body>
+
+</html>
