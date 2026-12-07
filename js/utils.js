@@ -1,3 +1,5 @@
+import { obtener } from "./api.js";
+
 export function calcularEdad(fechaNacimiento) {
     const hoy = new Date();
     const nacimiento = new Date(fechaNacimiento + "T00:00:00");
@@ -32,4 +34,20 @@ export function formatearFecha(fechaISO) {
     const dateFormated = new Intl.DateTimeFormat('es-CO').format(date);
 
     return dateFormated;
+}
+
+export async function generarNumeroCuenta() {
+    const data = await obtener('accounts');
+
+    let number;
+    let existe;
+
+    do {
+        number = Math.floor(100000000000 + Math.random() * 900000000000);
+
+        existe = data.some(item => item.number === number);
+
+    } while (existe);
+
+    return number;
 }
