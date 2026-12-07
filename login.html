@@ -16,7 +16,7 @@
     <main class="container-fluid">
         <div class="row min-vh-100">
 
-            
+            <!-- PANEL INFORMATIVO (solo en computador) -->
             <section class="col-lg-5 d-none d-lg-flex flex-column justify-content-between p-5 login-panel">
 
                 <header class="d-flex align-items-center gap-2">
@@ -37,10 +37,20 @@
 
             </section>
 
-            
-            <section class="col-12 col-lg-7 d-flex justify-content-center align-items-center py-4">
+            <!-- FORMULARIO DE INICIO DE SESIÓN -->
+            <section class="col-12 col-lg-7 d-flex justify-content-center align-items-start align-items-lg-center py-4">
 
                 <div class="col-12 col-sm-9 col-md-7 col-xl-6">
+
+                    <!-- ENCABEZADO (solo en celular) -->
+                    <header class="d-lg-none login-panel rounded-3 p-3 mb-3">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <img src="img/logo.jpeg" alt="Logo Banco Andrómeda" width="32" height="32" class="rounded">
+                            <p class="fw-semibold mb-0">Banco Andrómeda</p>
+                        </div>
+                        <p class="fs-5 fw-bold mb-0">Gestiona tus cuentas y operaciones en un solo lugar.</p>
+                    </header>
+
                     <div class="card">
                         <div class="card-body">
 
@@ -82,6 +92,13 @@
 
                         </div>
                     </div>
+
+                    <!-- AVISO (solo en celular) -->
+                    <p class="d-lg-none small text-secondary border rounded-3 p-3 mt-3 mb-0">
+                        <i class="bi bi-shield-check"></i>
+                        Entorno educativo sin conexión a entidades reales. No ingreses contraseñas bancarias verdaderas.
+                    </p>
+
                 </div>
 
             </section>
