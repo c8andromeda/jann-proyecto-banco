@@ -76,11 +76,12 @@ formulario.addEventListener("submit", async function (event) {
     };
 
     await crear("users", nuevoUsuario);
-    mostrarExito("Tu registro se realizó correctamente.");
+    formulario.reset();
+    await mostrarExito("Tu registro se realizó correctamente.");
     /*window.location.href = "../login.html";*/
 
 
-  } catch(error) {
+  } catch (error) {
     mostrarError("No fue posible completar el registro. Inténtalo nuevamente.");
   }
 });
