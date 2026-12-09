@@ -28,7 +28,7 @@ export function mostrarError(mensaje) {
 
 export function mostrarExito(mensaje) {
 
-    Swal.fire({
+    return Swal.fire({
         title: "Operación exitosa",
         text: mensaje,
         icon: "success",

@@ -1,10 +1,17 @@
 import { obtenerUsuarioPorCorreo } from "./api.js";
 import { mostrarError, mostrarExito } from "./alertas.js";
-import { guardarSesion } from "./session.js";
+import { guardarSesion, obtenerSesion } from "./session.js";
 
 const formulario = document.getElementById("loginForm");
 const correoElectronico = document.getElementById("loginEmail");
 const contrasena = document.getElementById("loginContrasena");
+const RUTA_DASHBOARD = "pages/dashboard.html";
+
+
+// Si ya hay una sesión activa, no tiene sentido mostrar el login.
+if (obtenerSesion()) {
+    window.location.replace(RUTA_DASHBOARD);
+}
 
 
 formulario.addEventListener("submit", async function (event) {
@@ -27,8 +34,8 @@ formulario.addEventListener("submit", async function (event) {
         }
 
         guardarSesion(usuario);
-        mostrarExito(`Bienvenido(a), ${usuario.name}.`);
-        formulario.reset();
+        await mostrarExito(`Bienvenido(a), ${usuario.name}.`);
+        window.location.replace(RUTA_DASHBOARD);
 
     } catch {
         mostrarError("No fue posible iniciar sesión. Inténtalo nuevamente.");
