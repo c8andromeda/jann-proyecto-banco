@@ -6,3 +6,101 @@
     background: linear-gradient(120deg, #003b66, #0066a6);
     border-radius: 16px;
 }
+
+/* =========================
+   ACCESOS RÁPIDOS
+========================= */
+
+.quick-access {
+    background-color: #fff;
+    border: 1px solid #d9dee5;
+    border-radius: 10px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.quick-access:hover {
+    border-color: #0d6efd;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.quick-icon {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    font-size: 18px;
+}
+
+.transfer-icon {
+    background-color: #dce9ff;
+    color: #003b66;
+}
+
+.deposit-icon {
+    background-color: #c9f7d8;
+    color: #087d3b;
+}
+
+.withdraw-icon {
+    background-color: #fff0bd;
+    color: #806000;
+}
+
+.history-icon {
+    background-color: #dce9ff;
+    color: #003b66;
+}
+
+.quick-description {
+    font-size: 11px;
+}
+
+
+/* =========================
+   TARJETAS DE CUENTAS
+========================= */
+
+.account-card {
+    border: 1px solid #d9dee5;
+    border-radius: 10px;
+    background-color: #fff;
+}
+
+.account-card .card-body {
+    padding: 16px;
+}
+
+.account-number {
+    color: #6c757d;
+    font-size: 13px;
+}
+
+.account-status {
+    font-size: 10px;
+    padding: 5px 9px;
+}
+
+.status-active {
+    background-color: #b9f5ce;
+    color: #075c2b;
+}
+
+.status-blocked {
+    background-color: #f8d7da;
+    color: #842029;
+}
+
+.account-balance {
+    color: #003b66;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.account-action {
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
