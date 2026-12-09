@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <title>Transferencias - Banco Andrómeda</title>
+</head>
+
+<body>
+    <div class="container-fluid p-0">
+        <div class="row g-0 min-vh-100">
+            <!-- SIDEBAR -->
+            <aside class="col-lg-2 sidebar d-flex flex-column offcanvas-lg offcanvas-start" id="sidebar" tabindex="-1"
+                aria-label="Menú principal">
+            </aside>
+
+            <!-- CONTENIDO -->
+            <div class="col-12 col-lg-10">
+                <button class="btn d-lg-none m-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar"
+                    aria-controls="sidebar" aria-label="Abrir menú">
+                    <i class="bi bi-list fs-2 btn-menu"></i>
+                </button>
+
+                <main class="container py-4 py-lg-5">
+                    <div class="row justify-content-center">
+                        <div class="col-12 col-md-10 col-lg-8 col-xl-6">
+                            <header class="mb-4">
+                                <h1 class="mb-1">Transferencias</h1>
+                                <p class="card-text mb-0">Mueve dinero entre tus cuentas propias.</p>
+                            </header>
+
+                            <div id="alertaSesion" class="alert alert-warning d-none" role="alert">
+                                No hay una sesión activa. Inicia sesión para transferir entre tus cuentas.
+                            </div>
+
+                            <div class="card" id="transferenciaCard">
+                                <div class="card-body">
+                                    <h2 class="card-title fs-5 mb-3">Nueva transferencia</h2>
+
+                                    <form id="transferirForm" novalidate>
+                                        <div class="mb-3">
+                                            <label for="cuentaOrigenSelect" class="form-label">Desde</label>
+                                            <select id="cuentaOrigenSelect" class="form-select" required>
+                                                <option value="">Cargando cuentas...</option>
+                                            </select>
+                                            <div id="origenFeedback" class="invalid-feedback">
+                                                Selecciona una cuenta de origen.
+                                            </div>
+                                            <div id="saldoOrigenInfo" class="form-text d-none"></div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label for="cuentaDestinoSelect" class="form-label">Hacia</label>
+                                            <select id="cuentaDestinoSelect" class="form-select" required disabled>
+                                                <option value="">Selecciona primero la cuenta de origen...</option>
+                                            </select>
+                                            <div id="destinoFeedback" class="invalid-feedback">
+                                                Selecciona una cuenta de destino diferente.
+                                            </div>
+                                            <div id="saldoDestinoInfo" class="form-text d-none"></div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label for="montoInput" class="form-label">Monto a transferir (COP)</label>
+                                            <input type="number" id="montoInput" class="form-control" min="1" step="any"
+                                                inputmode="decimal" placeholder="Ej: 100000" required disabled>
+                                            <div id="montoFeedback" class="invalid-feedback">
+                                                Ingresa un monto válido dentro del saldo disponible.
+                                            </div>
+                                        </div>
+
+                                        <button type="submit" id="btnTransferir" class="btn btn-primary w-100 mt-2" disabled>
+                                            Transferir
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script type="module" src="../js/sidebar.js"></script>
+    <script type="module" src="../js/transferir.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
+        crossorigin="anonymous"></script>
+</body>
+
+</html>
