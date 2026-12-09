@@ -5,7 +5,8 @@ import {
     obtenerCuentasPorUsuario,
     registrarTransaccion
 } from "./api.js";
-import { mostrarError, mostrarExito } from "./alertas.js";
+import { mostrarError } from "./alertas.js";
+import { mostrarComprobante as mostrarComprobanteFinal } from "./comprobante.js";
 import { obtenerSesion } from "./session.js";
 import { validarMonto } from "./utils.js";
 
@@ -17,16 +18,6 @@ const montoInput = document.getElementById("montoInput");
 const montoFeedback = document.getElementById("montoFeedback");
 const btnRetirar = document.getElementById("btnRetirar");
 const alertaSesion = document.getElementById("alertaSesion");
-const comprobanteCard = document.getElementById("comprobanteCard");
-const compId = document.getElementById("compId");
-const compFecha = document.getElementById("compFecha");
-const compCuenta = document.getElementById("compCuenta");
-const compDescripcion = document.getElementById("compDescripcion");
-const compMonto = document.getElementById("compMonto");
-const compSaldoAnterior = document.getElementById("compSaldoAnterior");
-const compSaldoNuevo = document.getElementById("compSaldoNuevo");
-const btnNuevoRetiro = document.getElementById("btnNuevoRetiro");
-
 const formatoMoneda = new Intl.NumberFormat("es-CO", {
     style: "currency",
     currency: "COP",
@@ -177,22 +168,6 @@ async function confirmarResumenRetiro(cuenta, monto, nuevoSaldo) {
     return resultado.isConfirmed;
 }
 
-function mostrarComprobante(cuenta, movimiento, saldoAnterior) {
-    compId.textContent = movimiento.id;
-    compFecha.textContent = new Intl.DateTimeFormat("es-CO", {
-        dateStyle: "medium",
-        timeStyle: "short"
-    }).format(new Date(movimiento.date));
-    compCuenta.textContent = `${traducirTipoCuenta(cuenta.type)} • ${cuenta.number}`;
-    compDescripcion.textContent = movimiento.description;
-    compMonto.textContent = `-${formatearMoneda(movimiento.amount)}`;
-    compSaldoAnterior.textContent = formatearMoneda(saldoAnterior);
-    compSaldoNuevo.textContent = formatearMoneda(movimiento.balanceAfter);
-
-    comprobanteCard.classList.remove("d-none");
-    comprobanteCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
-}
-
 cuentaSelect.addEventListener("change", () => {
     cuentaSelect.classList.remove("is-invalid");
     actualizarDisponibilidadRetiro();
@@ -201,15 +176,6 @@ cuentaSelect.addEventListener("change", () => {
 
 montoInput.addEventListener("input", () => {
     montoInput.classList.remove("is-invalid");
-});
-
-btnNuevoRetiro.addEventListener("click", () => {
-    comprobanteCard.classList.add("d-none");
-    form.reset();
-    cuentaSelect.classList.remove("is-invalid");
-    montoInput.classList.remove("is-invalid");
-    actualizarInfoSaldoSeleccionado();
-    cuentaSelect.focus();
 });
 
 form.addEventListener("submit", async (event) => {
@@ -275,8 +241,21 @@ form.addEventListener("submit", async (event) => {
         montoInput.value = "";
         montoInput.classList.remove("is-invalid");
         cuentaSelect.classList.remove("is-invalid");
-        mostrarComprobante(cuentaActualizada, movimiento, saldoAnterior);
-        mostrarExito(`Retiro realizado correctamente. Referencia: ${movimiento.id}`);
+        await mostrarComprobanteFinal({
+            movimiento,
+            tipo: "Retiro",
+            monto,
+            cuentas: [{ etiqueta: "Cuenta origen", numero: cuentaActualizada.number }],
+            saldos: [{ etiqueta: "Saldo resultante", saldo: movimiento.balanceAfter }],
+            onNuevaOperacion: () => {
+                form.reset();
+                cuentaSelect.classList.remove("is-invalid");
+                montoInput.classList.remove("is-invalid");
+                actualizarDisponibilidadRetiro();
+                actualizarInfoSaldoSeleccionado();
+                cuentaSelect.focus();
+            }
+        });
     } catch (error) {
         mostrarError(`No fue posible completar el retiro: ${error.message}`);
     } finally {
