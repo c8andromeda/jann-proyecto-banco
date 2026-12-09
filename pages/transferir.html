@@ -44,6 +44,22 @@
 
                                     <form id="transferirForm" novalidate>
                                         <div class="mb-3">
+                                            <span class="form-label d-block">Destino</span>
+                                            <div class="btn-group w-100" role="group" aria-label="Tipo de transferencia">
+                                                <input type="radio" class="btn-check" name="modoDestino"
+                                                    id="modoCuentasPropias" value="propias" checked>
+                                                <label class="btn btn-outline-secondary" for="modoCuentasPropias">
+                                                    Mis cuentas
+                                                </label>
+                                                <input type="radio" class="btn-check" name="modoDestino"
+                                                    id="modoCuentaTercero" value="tercero">
+                                                <label class="btn btn-outline-secondary" for="modoCuentaTercero">
+                                                    A otra persona
+                                                </label>
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-3">
                                             <label for="cuentaOrigenSelect" class="form-label">Desde</label>
                                             <select id="cuentaOrigenSelect" class="form-select" required>
                                                 <option value="">Cargando cuentas...</option>
@@ -54,7 +70,7 @@
                                             <div id="saldoOrigenInfo" class="form-text d-none"></div>
                                         </div>
 
-                                        <div class="mb-3">
+                                        <div class="mb-3" id="destinoPropioGroup">
                                             <label for="cuentaDestinoSelect" class="form-label">Hacia</label>
                                             <select id="cuentaDestinoSelect" class="form-select" required disabled>
                                                 <option value="">Selecciona primero la cuenta de origen...</option>
@@ -63,6 +79,25 @@
                                                 Selecciona una cuenta de destino diferente.
                                             </div>
                                             <div id="saldoDestinoInfo" class="form-text d-none"></div>
+                                        </div>
+
+                                        <div class="mb-3 d-none" id="destinoTerceroGroup">
+                                            <label for="numeroTerceroInput" class="form-label">Número de cuenta</label>
+                                            <div class="input-group">
+                                                <input type="text" id="numeroTerceroInput" class="form-control"
+                                                    inputmode="numeric" autocomplete="off" placeholder="Número de cuenta">
+                                                <button type="button" id="buscarCuentaBtn" class="btn btn-secondary">
+                                                    Buscar
+                                                </button>
+                                            </div>
+                                            <div id="terceroFeedback" class="invalid-feedback">
+                                                Cuenta no encontrada.
+                                            </div>
+                                            <div id="terceroEncontrado" class="alert alert-info mt-3 mb-0 d-none"
+                                                role="status" aria-live="polite">
+                                                <div><strong>Titular:</strong> <span id="terceroTitular"></span></div>
+                                                <div><strong>Cuenta:</strong> <span id="terceroNumeroEnmascarado"></span></div>
+                                            </div>
                                         </div>
 
                                         <div class="mb-3">
