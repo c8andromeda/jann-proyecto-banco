@@ -7,6 +7,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
     <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
     <title>Navbar</title>
 </head>
@@ -19,12 +20,19 @@
                 aria-label="Menú principal">
             </aside>
             <!-- CONTENIDO -->
-            <div class="col-12 col-lg-10">
-                <button class="btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar"
-                    aria-controls="sidebar" aria-label="Abrir menú">
-                    <i class="bi bi-list fs-2 btn-menu"></i>
-                </button>
-            </div>
+            <main class="col-12 col-lg-10 p-3 p-md-4">
+
+                <!-- SALUDO -->
+                <section class="mb-4">
+                    <h1 class="h4 fw-bold mb-1 saludo" id="saludo">
+                    </h1>
+
+                    <p class="text-secondary small mb-0">
+                        Resumen de tus productos financieros al 09 de diciembre de 2026.
+                    </p>
+                </section>
+
+            </main>
         </div>
     </div>
     <!--  <script type="module" src="./js/pruebas.js"></script> -->
@@ -33,6 +41,8 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
         crossorigin="anonymous"></script>
+
+    <script src="../js/dashboard.js" type="module"></script>
 </body>
 
 </html>
