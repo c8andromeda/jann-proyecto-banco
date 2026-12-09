@@ -1,5 +1,6 @@
 import {
     actualizar,
+    cuentaBloqueadaPorId,
     obtenerCuentaPorId,
     obtenerCuentasPorUsuario,
     registrarTransaccion
@@ -85,6 +86,14 @@ function actualizarInfoSaldoSeleccionado() {
     saldoActualInfo.classList.remove("d-none");
 }
 
+function actualizarDisponibilidadDeposito() {
+    const cuenta = cuentasUsuario.find((item) => String(item.id) === cuentaSelect.value);
+    const puedeOperar = Boolean(cuenta && cuenta.status === "active");
+
+    montoInput.disabled = !puedeOperar;
+    btnDepositar.disabled = !puedeOperar;
+}
+
 function bloquearFormulario(mensajeAlerta) {
     alertaSesion.textContent = mensajeAlerta;
     alertaSesion.classList.remove("d-none");
@@ -99,7 +108,7 @@ async function cargarCuentas(cuentaSeleccionadaId = "") {
     }
 
     const cuentas = await obtenerCuentasPorUsuario(sesionActual.id);
-    cuentasUsuario = cuentas.filter((cuenta) => cuenta.status === "active");
+    cuentasUsuario = cuentas;
 
     cuentaSelect.innerHTML = "";
 
@@ -123,7 +132,9 @@ async function cargarCuentas(cuentaSeleccionadaId = "") {
     for (const cuenta of cuentasUsuario) {
         const opcion = document.createElement("option");
         opcion.value = String(cuenta.id);
-        opcion.textContent = `${traducirTipoCuenta(cuenta.type)} • ${cuenta.number} (${formatearMoneda(cuenta.balance)})`;
+        const bloqueada = cuenta.status !== "active";
+        opcion.disabled = bloqueada;
+        opcion.textContent = `${traducirTipoCuenta(cuenta.type)} • ${cuenta.number} (${formatearMoneda(cuenta.balance)})${bloqueada ? " (bloqueada)" : ""}`;
         cuentaSelect.appendChild(opcion);
     }
 
@@ -132,8 +143,7 @@ async function cargarCuentas(cuentaSeleccionadaId = "") {
     }
 
     cuentaSelect.disabled = false;
-    montoInput.disabled = false;
-    btnDepositar.disabled = false;
+    actualizarDisponibilidadDeposito();
     actualizarInfoSaldoSeleccionado();
 }
 
@@ -192,6 +202,7 @@ function mostrarComprobante(cuenta, movimiento, saldoAnterior) {
 
 cuentaSelect.addEventListener("change", () => {
     cuentaSelect.classList.remove("is-invalid");
+    actualizarDisponibilidadDeposito();
     actualizarInfoSaldoSeleccionado();
 });
 
@@ -233,8 +244,9 @@ form.addEventListener("submit", async (event) => {
             return;
         }
 
-        if (cuenta.status !== "active") {
-            mostrarError("La cuenta seleccionada no se encuentra activa.");
+        if (await cuentaBloqueadaPorId(cuenta.id, cuenta)) {
+            await cargarCuentas(cuenta.id);
+            mostrarError("La cuenta seleccionada está bloqueada y no puede operar.");
             return;
         }
 
@@ -277,9 +289,7 @@ form.addEventListener("submit", async (event) => {
     } catch (error) {
         mostrarError(`No fue posible completar el depósito: ${error.message}`);
     } finally {
-        if (cuentasUsuario.length > 0) {
-            btnDepositar.disabled = false;
-        }
+        actualizarDisponibilidadDeposito();
     }
 });
 

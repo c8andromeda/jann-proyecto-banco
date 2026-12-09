@@ -126,6 +126,14 @@ export async function obtenerCuentaPorId(id) {
 }
 
 
+// Comprueba si una cuenta no está activa; puede reutilizar una cuenta recién leída.
+export async function cuentaBloqueadaPorId(id, cuentaLeida = null) {
+    const cuenta = cuentaLeida ?? await obtenerCuentaPorId(id);
+
+    return !cuenta || cuenta.status !== "active";
+}
+
+
 // Recibe el ID de una cuenta y devuelve un arreglo con sus transacciones.
 export async function obtenerTransaccionesPorCuenta(cuentaId) {
     const transacciones = await obtener(`transactions?accountId=${encodeURIComponent(cuentaId)}`);
