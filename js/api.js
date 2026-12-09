@@ -134,11 +134,26 @@ export async function obtenerTransaccionesPorCuenta(cuentaId) {
 }
 
 
-// Registra una nueva transacción en el historial y devuelve el movimiento creado.
-export async function registrarTransaccion(datos) {
+// Registra una transacción y devuelve el movimiento creado por el servidor.
+export async function registrarTransaccion({
+    cuentaOrigen,
+    cuentaDestino,
+    tipo,
+    monto,
+    descripcion,
+    ...datos
+} = {}) {
+    const tipoTransaccion = tipo ?? datos.type;
+    const cuentaAsociada = datos.accountId ?? cuentaOrigen ?? cuentaDestino ?? null;
     const transaccion = {
         ...datos,
-        targetAccount: datos.targetAccount ?? null,
+        accountId: cuentaAsociada,
+        targetAccount: tipoTransaccion === "deposit"
+            ? datos.targetAccount ?? null
+            : cuentaDestino ?? datos.targetAccount ?? null,
+        type: tipoTransaccion,
+        amount: monto ?? datos.amount,
+        description: descripcion ?? datos.description,
         date: datos.date || new Date().toISOString()
     };
 
