@@ -1,3 +1,5 @@
+import { activarCerrarSesion } from "./cerrarSesion.js";
+
 export function renderSidebar() {
     const sidebar = document.getElementById("sidebar");
 
@@ -23,9 +25,11 @@ export function renderSidebar() {
 
                 <div class="mt-auto p-3">
                     <hr>
-                    <a href="#" class="nav-link"> <i class="bi bi-box-arrow-right"></i> Cerrar sesión </a>
+                    <a href="#" id="btnCerrarSesion" class="nav-link"> <i class="bi bi-box-arrow-right"></i> Cerrar sesión </a>
                 </div>
     `;
+
+     activarCerrarSesion(document.getElementById("btnCerrarSesion"));
 }
 
 renderSidebar();
