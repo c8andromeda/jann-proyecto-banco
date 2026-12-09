@@ -1,5 +1,6 @@
 import {
     actualizar,
+    cuentaBloqueadaPorId,
     obtener,
     obtenerCuentaPorId,
     obtenerCuentaPorNumero,
@@ -89,7 +90,9 @@ function actualizarSaldoInfo(select, info) {
 function agregarOpcionCuenta(select, cuenta) {
     const opcion = document.createElement("option");
     opcion.value = String(cuenta.id);
-    opcion.textContent = `${traducirTipoCuenta(cuenta.type)} • ${cuenta.number} (${formatearMoneda(cuenta.balance)})`;
+    const bloqueada = cuenta.status !== "active";
+    opcion.disabled = bloqueada;
+    opcion.textContent = `${traducirTipoCuenta(cuenta.type)} • ${cuenta.number} (${formatearMoneda(cuenta.balance)})${bloqueada ? " (bloqueada)" : ""}`;
     select.appendChild(opcion);
 }
 
@@ -118,12 +121,14 @@ function actualizarCuentasDestino(valorAnterior = "") {
 
 function actualizarDisponibilidadTransferencia() {
     const idOrigen = cuentaOrigenSelect.value;
-    const tieneOrigen = Boolean(idOrigen);
+    const cuentaOrigen = cuentasUsuario.find((cuenta) => String(cuenta.id) === idOrigen);
+    const tieneOrigen = Boolean(cuentaOrigen && cuentaOrigen.status === "active");
+    const cuentaDestinoPropia = cuentasUsuario.find((cuenta) => String(cuenta.id) === cuentaDestinoSelect.value);
     const tieneDestinoPropio = modoDestino === "propias"
-        && Boolean(cuentaDestinoSelect.value)
+        && Boolean(cuentaDestinoPropia && cuentaDestinoPropia.status === "active")
         && cuentaDestinoSelect.value !== idOrigen;
     const tieneDestinoTercero = modoDestino === "tercero"
-        && Boolean(cuentaTerceroEncontrada)
+        && Boolean(cuentaTerceroEncontrada && cuentaTerceroEncontrada.status === "active")
         && String(cuentaTerceroEncontrada.userId) !== String(sesionActual?.id);
     const tieneDestino = tieneDestinoPropio || tieneDestinoTercero;
 
@@ -190,8 +195,8 @@ async function buscarCuentaTercero() {
             return;
         }
 
-        if (cuenta.status !== "active") {
-            terceroFeedback.textContent = "La cuenta no está activa.";
+        if (await cuentaBloqueadaPorId(cuenta.id, cuenta)) {
+            terceroFeedback.textContent = "La cuenta está bloqueada y no puede recibir transferencias.";
             terceroFeedback.classList.add("d-block");
             numeroTerceroInput.classList.add("is-invalid");
             return;
@@ -237,7 +242,7 @@ async function cargarCuentas() {
     }
 
     const cuentas = await obtenerCuentasPorUsuario(sesionActual.id);
-    cuentasUsuario = cuentas.filter((cuenta) => cuenta.status === "active");
+    cuentasUsuario = cuentas;
     cuentaOrigenSelect.innerHTML = "";
 
     const placeholder = document.createElement("option");
@@ -398,11 +403,28 @@ form.addEventListener("submit", async (event) => {
             obtenerCuentaPorId(idDestino)
         ]);
 
-        if (!origen || String(origen.userId) !== String(sesionActual.id)) {
-            throw new Error("La cuenta de origen debe pertenecer a tu sesión.");
+        if (!origen) {
+            throw new Error("La cuenta de origen no existe.");
         }
-        if (!destino || destino.status !== "active") {
-            throw new Error("La cuenta de destino no está activa o no existe.");
+        if (!destino) {
+            throw new Error("La cuenta de destino no existe.");
+        }
+
+        const [origenBloqueada, destinoBloqueada] = await Promise.all([
+            cuentaBloqueadaPorId(origen.id, origen),
+            cuentaBloqueadaPorId(destino.id, destino)
+        ]);
+        if (origenBloqueada) {
+            await cargarCuentas();
+            throw new Error("La cuenta de origen está bloqueada y no puede operar.");
+        }
+        if (destinoBloqueada) {
+            await cargarCuentas();
+            throw new Error("La cuenta de destino está bloqueada y no puede recibir transferencias.");
+        }
+
+        if (String(origen.userId) !== String(sesionActual.id)) {
+            throw new Error("La cuenta de origen debe pertenecer a tu sesión.");
         }
         if (modoDestino === "propias" && String(destino.userId) !== String(sesionActual.id)) {
             throw new Error("La cuenta de destino debe pertenecer a tu sesión.");
@@ -475,9 +497,7 @@ form.addEventListener("submit", async (event) => {
     } catch (error) {
         mostrarError(`No fue posible completar la transferencia: ${error.message}`);
     } finally {
-        if (cuentasUsuario.length >= 2) {
-            btnTransferir.disabled = false;
-        }
+        actualizarDisponibilidadTransferencia();
     }
 });
 
