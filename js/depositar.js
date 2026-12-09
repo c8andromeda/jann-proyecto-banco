@@ -6,6 +6,7 @@ import {
 } from "./api.js";
 import { mostrarError, mostrarExito } from "./alertas.js";
 import { obtenerSesion } from "./session.js";
+import { validarMonto } from "./utils.js";
 
 const form = document.getElementById("depositoForm");
 const cuentaSelect = document.getElementById("cuentaSelect");
@@ -69,30 +70,6 @@ function normalizarIdReferencia(id) {
         return Number(texto);
     }
     return texto;
-}
-
-function validarMonto(valorTexto) {
-    const limpio = valorTexto.trim();
-
-    if (limpio === "") {
-        return { valido: false, mensaje: "Debes ingresar un monto a depositar." };
-    }
-
-    const monto = Number(limpio);
-
-    if (!Number.isFinite(monto)) {
-        return { valido: false, mensaje: "Ingresa un monto numérico válido." };
-    }
-
-    if (monto <= 0) {
-        return { valido: false, mensaje: "El monto debe ser mayor a $0." };
-    }
-
-    if (!/^\d+(\.\d{1,2})?$/.test(limpio)) {
-        return { valido: false, mensaje: "El monto debe ser positivo y tener máximo 2 decimales." };
-    }
-
-    return { valido: true, monto };
 }
 
 function actualizarInfoSaldoSeleccionado() {
@@ -246,15 +223,6 @@ form.addEventListener("submit", async (event) => {
         return;
     }
 
-    const validacion = validarMonto(montoInput.value);
-    if (!validacion.valido) {
-        montoFeedback.textContent = validacion.mensaje;
-        montoInput.classList.add("is-invalid");
-        mostrarError(validacion.mensaje);
-        return;
-    }
-
-    const monto = validacion.monto;
     btnDepositar.disabled = true;
 
     try {
@@ -270,6 +238,14 @@ form.addEventListener("submit", async (event) => {
             return;
         }
 
+        const validacion = validarMonto(montoInput.value, cuenta.balance);
+        if (!validacion.valido) {
+            montoFeedback.textContent = validacion.mensaje;
+            montoInput.classList.add("is-invalid");
+            return;
+        }
+
+        const monto = Number(montoInput.value.trim());
         const saldoAnterior = Number(cuenta.balance);
         const nuevoSaldo = Math.round((saldoAnterior + monto) * 100) / 100;
 
