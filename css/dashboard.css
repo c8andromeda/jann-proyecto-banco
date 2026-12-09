@@ -1,3 +1,8 @@
 .saludo {
     color: #003b66;
 }
+
+.saldo-card {
+    background: linear-gradient(120deg, #003b66, #0066a6);
+    border-radius: 16px;
+}
