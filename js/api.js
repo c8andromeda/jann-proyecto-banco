@@ -120,9 +120,50 @@ export async function obtenerCuentaPorNumero(numero) {
 }
 
 
+// Recibe el ID de una cuenta y devuelve sus datos.
+export async function obtenerCuentaPorId(id) {
+    return await obtener(`accounts/${encodeURIComponent(id)}`);
+}
+
+
+// Comprueba si una cuenta no está activa; puede reutilizar una cuenta recién leída.
+export async function cuentaBloqueadaPorId(id, cuentaLeida = null) {
+    const cuenta = cuentaLeida ?? await obtenerCuentaPorId(id);
+
+    return !cuenta || cuenta.status !== "active";
+}
+
+
 // Recibe el ID de una cuenta y devuelve un arreglo con sus transacciones.
 export async function obtenerTransaccionesPorCuenta(cuentaId) {
     const transacciones = await obtener(`transactions?accountId=${encodeURIComponent(cuentaId)}`);
 
     return transacciones;
+}
+
+
+// Registra una transacción y devuelve el movimiento creado por el servidor.
+export async function registrarTransaccion({
+    cuentaOrigen,
+    cuentaDestino,
+    tipo,
+    monto,
+    descripcion,
+    ...datos
+} = {}) {
+    const tipoTransaccion = tipo ?? datos.type;
+    const cuentaAsociada = datos.accountId ?? cuentaOrigen ?? cuentaDestino ?? null;
+    const transaccion = {
+        ...datos,
+        accountId: cuentaAsociada,
+        targetAccount: tipoTransaccion === "deposit"
+            ? datos.targetAccount ?? null
+            : cuentaDestino ?? datos.targetAccount ?? null,
+        type: tipoTransaccion,
+        amount: monto ?? datos.amount,
+        description: descripcion ?? datos.description,
+        date: datos.date || new Date().toISOString()
+    };
+
+    return await crear("transactions", transaccion);
 }
