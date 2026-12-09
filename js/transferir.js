@@ -1,6 +1,8 @@
 import {
     actualizar,
+    obtener,
     obtenerCuentaPorId,
+    obtenerCuentaPorNumero,
     obtenerCuentasPorUsuario,
     registrarTransaccion
 } from "./api.js";
@@ -11,6 +13,16 @@ import { validarMonto } from "./utils.js";
 const form = document.getElementById("transferirForm");
 const cuentaOrigenSelect = document.getElementById("cuentaOrigenSelect");
 const cuentaDestinoSelect = document.getElementById("cuentaDestinoSelect");
+const modoCuentasPropias = document.getElementById("modoCuentasPropias");
+const modoCuentaTercero = document.getElementById("modoCuentaTercero");
+const destinoPropioGroup = document.getElementById("destinoPropioGroup");
+const destinoTerceroGroup = document.getElementById("destinoTerceroGroup");
+const numeroTerceroInput = document.getElementById("numeroTerceroInput");
+const buscarCuentaBtn = document.getElementById("buscarCuentaBtn");
+const terceroFeedback = document.getElementById("terceroFeedback");
+const terceroEncontrado = document.getElementById("terceroEncontrado");
+const terceroTitular = document.getElementById("terceroTitular");
+const terceroNumeroEnmascarado = document.getElementById("terceroNumeroEnmascarado");
 const origenFeedback = document.getElementById("origenFeedback");
 const destinoFeedback = document.getElementById("destinoFeedback");
 const saldoOrigenInfo = document.getElementById("saldoOrigenInfo");
@@ -34,6 +46,10 @@ const TIPOS_CUENTA = {
 
 let cuentasUsuario = [];
 let sesionActual = null;
+let modoDestino = "propias";
+let cuentaTerceroEncontrada = null;
+let titularCuentaTercero = "";
+let busquedaEnCurso = false;
 
 function formatearMoneda(valor) {
     return formatoMoneda.format(Number(valor));
@@ -95,8 +111,115 @@ function actualizarCuentasDestino(valorAnterior = "") {
         cuentaDestinoSelect.value = valorAnterior;
     }
 
-    cuentaDestinoSelect.disabled = !idOrigen || cuentasDestino.length === 0;
+    cuentaDestinoSelect.disabled = modoDestino !== "propias" || !idOrigen || cuentasDestino.length === 0;
     actualizarSaldoInfo(cuentaDestinoSelect, saldoDestinoInfo);
+    actualizarDisponibilidadTransferencia();
+}
+
+function actualizarDisponibilidadTransferencia() {
+    const idOrigen = cuentaOrigenSelect.value;
+    const tieneOrigen = Boolean(idOrigen);
+    const tieneDestinoPropio = modoDestino === "propias"
+        && Boolean(cuentaDestinoSelect.value)
+        && cuentaDestinoSelect.value !== idOrigen;
+    const tieneDestinoTercero = modoDestino === "tercero"
+        && Boolean(cuentaTerceroEncontrada)
+        && String(cuentaTerceroEncontrada.userId) !== String(sesionActual?.id);
+    const tieneDestino = tieneDestinoPropio || tieneDestinoTercero;
+
+    cuentaDestinoSelect.disabled = modoDestino !== "propias" || !tieneOrigen || cuentasUsuario.length < 2;
+    numeroTerceroInput.disabled = modoDestino !== "tercero" || !tieneOrigen;
+    buscarCuentaBtn.disabled = modoDestino !== "tercero" || !tieneOrigen || busquedaEnCurso;
+    montoInput.disabled = !tieneOrigen || !tieneDestino;
+    btnTransferir.disabled = !tieneOrigen || !tieneDestino;
+}
+
+function actualizarModoDestino() {
+    modoDestino = modoCuentaTercero.checked ? "tercero" : "propias";
+    destinoPropioGroup.classList.toggle("d-none", modoDestino !== "propias");
+    destinoTerceroGroup.classList.toggle("d-none", modoDestino !== "tercero");
+    montoInput.value = "";
+    numeroTerceroInput.value = "";
+    terceroFeedback.textContent = "Cuenta no encontrada.";
+    terceroFeedback.classList.remove("d-block");
+    numeroTerceroInput.classList.remove("is-invalid");
+    limpiarCuentaTercero();
+    actualizarDisponibilidadTransferencia();
+}
+
+function limpiarCuentaTercero() {
+    cuentaTerceroEncontrada = null;
+    titularCuentaTercero = "";
+    terceroEncontrado.classList.add("d-none");
+    terceroNumeroEnmascarado.textContent = "";
+    terceroTitular.textContent = "";
+    montoInput.classList.remove("is-invalid");
+    actualizarDisponibilidadTransferencia();
+}
+
+async function buscarCuentaTercero() {
+    limpiarCuentaTercero();
+    terceroFeedback.textContent = "";
+    numeroTerceroInput.classList.remove("is-invalid");
+
+    const numero = numeroTerceroInput.value.trim();
+    if (!numero) {
+        terceroFeedback.textContent = "Ingresa el número de cuenta.";
+        terceroFeedback.classList.add("d-block");
+        numeroTerceroInput.classList.add("is-invalid");
+        return;
+    }
+
+    busquedaEnCurso = true;
+    actualizarDisponibilidadTransferencia();
+
+    try {
+        const cuenta = await obtenerCuentaPorNumero(numero);
+        if (!cuenta) {
+            terceroFeedback.textContent = "Cuenta no encontrada";
+            terceroFeedback.classList.add("d-block");
+            numeroTerceroInput.classList.add("is-invalid");
+            return;
+        }
+
+        if (String(cuenta.userId) === String(sesionActual.id)
+            || cuentasUsuario.some((cuentaPropia) => String(cuentaPropia.id) === String(cuenta.id))) {
+            terceroFeedback.textContent = "No puedes transferir a una cuenta propia por esta vía.";
+            terceroFeedback.classList.add("d-block");
+            numeroTerceroInput.classList.add("is-invalid");
+            return;
+        }
+
+        if (cuenta.status !== "active") {
+            terceroFeedback.textContent = "La cuenta no está activa.";
+            terceroFeedback.classList.add("d-block");
+            numeroTerceroInput.classList.add("is-invalid");
+            return;
+        }
+
+        const titular = await obtener(`users/${encodeURIComponent(cuenta.userId)}`);
+        if (!titular?.name) {
+            terceroFeedback.textContent = "No se pudo consultar el titular de la cuenta.";
+            terceroFeedback.classList.add("d-block");
+            numeroTerceroInput.classList.add("is-invalid");
+            return;
+        }
+
+        cuentaTerceroEncontrada = cuenta;
+        titularCuentaTercero = titular.name;
+        terceroTitular.textContent = titular.name;
+        terceroNumeroEnmascarado.textContent = `••••${String(cuenta.number).slice(-4)}`;
+        terceroEncontrado.classList.remove("d-none");
+        terceroFeedback.classList.remove("d-block");
+        numeroTerceroInput.classList.remove("is-invalid");
+    } catch (error) {
+        terceroFeedback.textContent = `No fue posible buscar la cuenta: ${error.message}`;
+        terceroFeedback.classList.add("d-block");
+        numeroTerceroInput.classList.add("is-invalid");
+    } finally {
+        busquedaEnCurso = false;
+        actualizarDisponibilidadTransferencia();
+    }
 }
 
 function bloquearFormulario(mensaje) {
@@ -129,18 +252,12 @@ async function cargarCuentas() {
     }
 
     cuentaOrigenSelect.disabled = cuentasUsuario.length === 0;
-    montoInput.disabled = cuentasUsuario.length < 2;
-    btnTransferir.disabled = cuentasUsuario.length < 2;
+    limpiarCuentaTercero();
     actualizarCuentasDestino();
     actualizarSaldoInfo(cuentaOrigenSelect, saldoOrigenInfo);
-
-    if (cuentasUsuario.length < 2) {
-        cuentaDestinoSelect.disabled = true;
-        destinoFeedback.textContent = "Necesitas al menos dos cuentas activas para transferir.";
-    }
 }
 
-async function confirmarResumenTransferencia(origen, destino, monto, saldoOrigenNuevo, saldoDestinoNuevo) {
+async function confirmarResumenTransferencia(origen, destino, monto, saldoOrigenNuevo, saldoDestinoNuevo, nombreTitular = "") {
     const tipoOrigen = escaparHtml(traducirTipoCuenta(origen.type));
     const numeroOrigen = escaparHtml(origen.number);
     const tipoDestino = escaparHtml(traducirTipoCuenta(destino.type));
@@ -150,6 +267,9 @@ async function confirmarResumenTransferencia(origen, destino, monto, saldoOrigen
     const saldoDestino = escaparHtml(formatearMoneda(destino.balance));
     const nuevoSaldoOrigen = escaparHtml(formatearMoneda(saldoOrigenNuevo));
     const nuevoSaldoDestino = escaparHtml(formatearMoneda(saldoDestinoNuevo));
+    const titularHtml = nombreTitular
+        ? `<div class="d-flex justify-content-between py-2 border-bottom"><span class="text-secondary">Titular</span><strong>${escaparHtml(nombreTitular)}</strong></div>`
+        : "";
 
     const resultado = await Swal.fire({
         title: "Resumen de la transferencia",
@@ -168,6 +288,7 @@ async function confirmarResumenTransferencia(origen, destino, monto, saldoOrigen
                     <span class="text-secondary">Hacia</span>
                     <strong>${tipoDestino} • ${numeroDestino}</strong>
                 </div>
+                ${titularHtml}
                 <div class="d-flex justify-content-between py-2 border-bottom">
                     <span class="text-secondary">Saldo actual</span>
                     <span>${saldoDestino}</span>
@@ -204,9 +325,22 @@ async function restaurarSaldoOrigen(origen, saldoOriginal) {
     }
 }
 
+modoCuentasPropias.addEventListener("change", actualizarModoDestino);
+modoCuentaTercero.addEventListener("change", actualizarModoDestino);
+
+numeroTerceroInput.addEventListener("input", () => {
+    limpiarCuentaTercero();
+    terceroFeedback.textContent = "Cuenta no encontrada.";
+    terceroFeedback.classList.remove("d-block");
+    numeroTerceroInput.classList.remove("is-invalid");
+});
+
+buscarCuentaBtn.addEventListener("click", buscarCuentaTercero);
+
 cuentaOrigenSelect.addEventListener("change", () => {
     cuentaOrigenSelect.classList.remove("is-invalid");
     const destinoAnterior = cuentaDestinoSelect.value;
+    limpiarCuentaTercero();
     actualizarCuentasDestino(destinoAnterior);
     actualizarSaldoInfo(cuentaOrigenSelect, saldoOrigenInfo);
 });
@@ -229,7 +363,7 @@ form.addEventListener("submit", async (event) => {
     }
 
     const idOrigen = cuentaOrigenSelect.value.trim();
-    const idDestino = cuentaDestinoSelect.value.trim();
+    let idDestino = "";
 
     if (!idOrigen) {
         origenFeedback.textContent = "Selecciona una cuenta de origen.";
@@ -237,12 +371,23 @@ form.addEventListener("submit", async (event) => {
         return;
     }
 
-    if (!idDestino || idOrigen === idDestino) {
-        destinoFeedback.textContent = idOrigen === idDestino && idDestino
-            ? "La cuenta de destino debe ser diferente a la de origen."
-            : "Selecciona una cuenta de destino.";
-        cuentaDestinoSelect.classList.add("is-invalid");
-        return;
+    if (modoDestino === "propias") {
+        idDestino = cuentaDestinoSelect.value.trim();
+        if (!idDestino || idOrigen === idDestino) {
+            destinoFeedback.textContent = idOrigen === idDestino && idDestino
+                ? "La cuenta de destino debe ser diferente a la de origen."
+                : "Selecciona una cuenta de destino.";
+            cuentaDestinoSelect.classList.add("is-invalid");
+            return;
+        }
+    } else {
+        if (!cuentaTerceroEncontrada) {
+            terceroFeedback.textContent = "Busca y confirma primero la cuenta de destino.";
+            terceroFeedback.classList.add("d-block");
+            numeroTerceroInput.classList.add("is-invalid");
+            return;
+        }
+        idDestino = String(cuentaTerceroEncontrada.id);
     }
 
     btnTransferir.disabled = true;
@@ -253,13 +398,17 @@ form.addEventListener("submit", async (event) => {
             obtenerCuentaPorId(idDestino)
         ]);
 
-        for (const cuenta of [origen, destino]) {
-            if (!cuenta || String(cuenta.userId) !== String(sesionActual.id)) {
-                throw new Error("Las cuentas seleccionadas deben pertenecer a tu sesión.");
-            }
-            if (cuenta.status !== "active") {
-                throw new Error("Las cuentas seleccionadas deben estar activas.");
-            }
+        if (!origen || String(origen.userId) !== String(sesionActual.id)) {
+            throw new Error("La cuenta de origen debe pertenecer a tu sesión.");
+        }
+        if (!destino || destino.status !== "active") {
+            throw new Error("La cuenta de destino no está activa o no existe.");
+        }
+        if (modoDestino === "propias" && String(destino.userId) !== String(sesionActual.id)) {
+            throw new Error("La cuenta de destino debe pertenecer a tu sesión.");
+        }
+        if (modoDestino === "tercero" && String(destino.userId) === String(sesionActual.id)) {
+            throw new Error("No puedes transferir a una cuenta propia por esta vía.");
         }
 
         const validacion = validarMonto(montoInput.value, origen.balance);
@@ -275,7 +424,8 @@ form.addEventListener("submit", async (event) => {
         const saldoOrigenNuevo = Math.round((saldoOrigenOriginal - monto) * 100) / 100;
         const saldoDestinoNuevo = Math.round((saldoDestinoOriginal + monto) * 100) / 100;
 
-        if (!await confirmarResumenTransferencia(origen, destino, monto, saldoOrigenNuevo, saldoDestinoNuevo)) {
+        const nombreTitular = modoDestino === "tercero" ? titularCuentaTercero : "";
+        if (!await confirmarResumenTransferencia(origen, destino, monto, saldoOrigenNuevo, saldoDestinoNuevo, nombreTitular)) {
             return;
         }
 
