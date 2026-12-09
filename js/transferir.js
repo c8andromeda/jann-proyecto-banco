@@ -7,7 +7,8 @@ import {
     obtenerCuentasPorUsuario,
     registrarTransaccion
 } from "./api.js";
-import { mostrarError, mostrarExito } from "./alertas.js";
+import { mostrarError } from "./alertas.js";
+import { mostrarComprobante as mostrarComprobanteFinal } from "./comprobante.js";
 import { obtenerSesion } from "./session.js";
 import { validarMonto } from "./utils.js";
 
@@ -493,7 +494,27 @@ form.addEventListener("submit", async (event) => {
         montoInput.classList.remove("is-invalid");
         cuentaOrigenSelect.classList.remove("is-invalid");
         cuentaDestinoSelect.classList.remove("is-invalid");
-        mostrarExito(`Transferencia realizada correctamente. Referencia: ${movimiento.id}`);
+        await mostrarComprobanteFinal({
+            movimiento,
+            tipo: "Transferencia",
+            monto,
+            cuentas: [
+                { etiqueta: "Cuenta origen", numero: origen.number },
+                { etiqueta: "Cuenta destino", numero: destino.number }
+            ],
+            saldos: [
+                { etiqueta: "Saldo resultante de origen", saldo: saldoOrigenNuevo },
+                { etiqueta: "Saldo resultante de destino", saldo: saldoDestinoNuevo }
+            ],
+            onNuevaOperacion: async () => {
+                form.reset();
+                modoCuentasPropias.checked = true;
+                modoCuentaTercero.checked = false;
+                actualizarModoDestino();
+                await cargarCuentas();
+                cuentaOrigenSelect.focus();
+            }
+        });
     } catch (error) {
         mostrarError(`No fue posible completar la transferencia: ${error.message}`);
     } finally {
