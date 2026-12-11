@@ -190,6 +190,61 @@ function clasificarMovimiento(transaccion, idsCuentas) {
     return null;
 }
 
+function obtenerTipoFiltro(movimiento, cuentaId) {
+    if (movimiento.type === "deposit") {
+        return "deposito";
+    }
+    if (movimiento.type === "withdrawal") {
+        return "retiro";
+    }
+    if (movimiento.type === "transfer" || movimiento.type === "transferencia") {
+        if (cuentaId) {
+            return String(movimiento.accountId) === String(cuentaId)
+                ? "transferencia enviada"
+                : "transferencia recibida";
+        }
+        return movimiento.tipoMovimiento === "egreso"
+            ? "transferencia enviada"
+            : "transferencia recibida";
+    }
+    return "";
+}
+
+// Filtra los movimientos que ya están cargados en la página.
+export function filtrarMovimientos(lista, filtros = {}) {
+    const { cuentaId = "", tipo = "", desde = "", hasta = "" } = filtros;
+    if (desde && hasta && hasta < desde) {
+        return [];
+    }
+
+    return lista.filter((movimiento) => {
+        const cuentaCoincide = !cuentaId
+            || String(movimiento.accountId) === String(cuentaId)
+            || String(movimiento.targetAccount) === String(cuentaId);
+        if (!cuentaCoincide) {
+            return false;
+        }
+
+        if (tipo && obtenerTipoFiltro(movimiento, cuentaId) !== tipo) {
+            return false;
+        }
+
+        if (desde || hasta) {
+            const fecha = new Date(movimiento.date);
+            if (Number.isNaN(fecha.getTime())) {
+                return false;
+            }
+
+            const diaMovimiento = fecha.toISOString().slice(0, 10);
+            if ((desde && diaMovimiento < desde) || (hasta && diaMovimiento > hasta)) {
+                return false;
+            }
+        }
+
+        return true;
+    });
+}
+
 // Registra una nueva transacción en el historial y devuelve el movimiento creado.
 export async function registrarTransaccion(datos) {
     const transaccion = {
