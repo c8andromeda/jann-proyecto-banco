@@ -1,3 +1,5 @@
+import { obtener } from './api.js';
+
 export function validarMonto(valor, saldo) {
     const texto = String(valor ?? "").trim();
 
@@ -90,5 +92,6 @@ export async function generarNumeroCuenta() {
 
     } while (existe);
 
+    number = String(number);
     return number;
 }
