@@ -76,12 +76,13 @@ formulario.addEventListener("submit", async function (event) {
     };
 
     await crear("users", nuevoUsuario);
+    await mostrarExito(
+      "Tu registro se realizó correctamente. Al pulsar Aceptar, serás redirigido a la página de inicio de sesión.",
+    );
     formulario.reset();
-    await mostrarExito("Tu registro se realizó correctamente.");
-    /*window.location.href = "../login.html";*/
-
-
+    window.location.href = "../login.html";
   } catch (error) {
+    console.error(error);
     mostrarError("No fue posible completar el registro. Inténtalo nuevamente.");
   }
 });

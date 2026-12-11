@@ -124,3 +124,5 @@ Verifiquen que las rutas de importación sean correctas y que sus archivos JavaS
 
 **El archivo pruebas.js es exclusivamente para la página de demostración y no debe importarse en los demás módulos.**
 
+Ejecutar servidor: npx json-server@0.17.4 --watch db.json --port 3000
+
