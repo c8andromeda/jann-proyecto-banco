@@ -1,3 +1,5 @@
+import { obtener } from "./api.js";
+
 export function validarMonto(valor, saldo) {
     const texto = String(valor ?? "").trim();
 
