@@ -16,12 +16,14 @@ export async function confirmar(titulo, texto) {
 
 export function mostrarError(mensaje) {
 
-    Swal.fire({
+    return Swal.fire({
         title: "Error",
         text: mensaje,
         icon: "error",
         confirmButtonText: "Aceptar",
-        confirmButtonColor: "#0057B8"
+        confirmButtonColor: "#0057B8",
+        allowOutsideClick: false,
+        allowEscapeKey: false
     });
 
 }
@@ -33,7 +35,9 @@ export function mostrarExito(mensaje) {
         text: mensaje,
         icon: "success",
         confirmButtonText: "Aceptar",
-        confirmButtonColor: "#0057B8"
+        confirmButtonColor: "#0057B8",
+        allowOutsideClick: false,
+        allowEscapeKey: false
     });
 
 }

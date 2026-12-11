@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <script type="module" src="../js/guard.js"></script>
+    <title>Apertura de cuentas</title>
+</head>
+
+<body>
+    <div class="container-fluid p-0">
+        <div class="row g-0 min-vh-100">
+            <!-- SIDEBAR -->
+            <aside class="col-lg-2 sidebar d-flex flex-column offcanvas-lg offcanvas-start" id="sidebar" tabindex="-1"
+                aria-label="Menú principal">
+            </aside>
+            <!-- CONTENIDO -->
+            <div class="col-12 col-lg-10">
+                <button class="btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar"
+                    aria-controls="sidebar" aria-label="Abrir menú">
+                    <i class="bi bi-list fs-2 btn-menu"></i>
+                </button>
+
+                <div class="container mt-5">
+                    <form id="formAperturaCuenta" class="row g-3">
+                        <div class="col-lg-12">
+                            <a href="./cuentas.html" class="small text-primary">
+                                <i class="bi bi-arrow-left"></i>
+                                Volver a Mis cuentas
+                            </a>
+                            <h1 class="text-primary"> Apertura de nueva cuenta </h1>
+                            <p>Selecciona el tipo de producto financiero que deseas abrir. </p>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <input type="radio" class="btn-check" name="tipoCuenta" id="ahorros" value="savings"
+                                checked>
+                            <label for="ahorros"  class="card h-100">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <i class="bi bi-piggy-bank bg-primary-subtle text-primary p-2 rounded"></i>
+                                        <span class="badge rounded-pill bg-success-subtle text-success">
+                                            Sin cuota de manejo
+                                        </span>
+                                    </div>
+                                    <h3 class="card-title text-primary mb-1">Cuenta de Ahorros</h3>
+                                    <p class="card-text">Ideal para administrar tu dinero diario, recibir nómina y
+                                        realizar
+                                        transferencias sin costo adicional
+                                    </p>
+                                    <small> <i class="bi bi-check-lg text-success"></i> Apertura desde $ 0 COP. </small>
+                                    <br>
+                                    <small> <i class="bi bi-check-lg text-success"></i> Disponibilidad inmediata.
+                                    </small>
+                                </div>
+                            </label>
+                        </div>
+
+
+                        <div class="col-12 col-md-6">
+                            <input type="radio" class="btn-check" name="tipoCuenta" id="corriente" value="checking">
+                            <label for="corriente" class="card h-100">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <i class="bi bi-bank bg-primary-subtle text-primary p-2 rounded"></i>
+                                        <span class="badge rounded-pill bg-warning-subtle text-warning">
+                                            Uso comercial
+                                        </span>
+                                    </div>
+                                    <h3 class="card-title text-primary mb-1">Cuenta Corriente</h3>
+                                    <p class="card-text">Pensada para pagos frecuentes, recaudo y manejo ágil de flujo
+                                        de caja personal o profesional.
+                                    </p>
+                                    <small> <i class="bi bi-check-lg text-success"></i> Límite ampliado de operaciones.
+                                    </small> <br>
+                                    <small> <i class="bi bi-check-lg text-success"></i> Extractos detallados en línea.
+                                    </small>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div class="col-lg-12">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                                       <div>
+                                        <p class="text-dark"> <i class="bi bi-shield-check text-primary"></i> Titular de la cuenta</p>
+                                        <p class="fw-bold mb-0" id="nombreTitular"></p>
+                                        <small id="documentoTitular"></small>
+                                       </div>
+                                        <button class="btn btn-primary" type="submit" id="btnAbrirCuenta"> Solicitar apertura <i class="bi bi-arrow-right"></i> </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script type="module" src="../js/sidebar.js"></script>
+    <script type="module" src="../js/aperturaCuenta.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
+        crossorigin="anonymous"></script>
+</body>
+
+</html>
