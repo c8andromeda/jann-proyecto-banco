@@ -141,6 +141,62 @@ export async function obtenerTransaccionesPorCuenta(cuentaId) {
     return transacciones;
 }
 
+// Devuelve los movimientos de todas las cuentas del usuario, vistos desde su perspectiva.
+// Devuelve los movimientos de todas las cuentas del usuario, vistos desde su perspectiva.
+export async function obtenerMovimientosUsuario(userId) {
+    const cuentas = await obtenerCuentasPorUsuario(userId);
+    if (cuentas.length === 0) {
+        return [];
+    }
+
+    const idsCuentas = cuentas.map((cuenta) => String(cuenta.id));
+    const idsVistos = new Set();
+    const movimientos = [];
+
+    for (const cuenta of cuentas) {
+        // Transacciones donde la cuenta es la dueña (accountId) o la receptora (targetAccount)
+        const grupos = await Promise.all([
+            obtenerTransaccionesPorCuenta(cuenta.id),
+            obtener(`transactions?targetAccount=${encodeURIComponent(cuenta.id)}`)
+        ]);
+
+        for (const transaccion of grupos.flat()) {
+            // Evita repetir una transacción que ya procesamos
+            if (idsVistos.has(transaccion.id)) {
+                continue;
+            }
+            idsVistos.add(transaccion.id);
+
+            const tipoMovimiento = clasificarMovimiento(transaccion, idsCuentas);
+            if (!tipoMovimiento) {
+                continue;
+            }
+
+            const { description, ...movimiento } = transaccion;
+            movimientos.push({ ...movimiento, tipoMovimiento });
+        }
+    }
+
+    return movimientos.sort((a, b) => new Date(b.date) - new Date(a.date));
+}
+
+// Decide si una transacción es ingreso o egreso para el usuario. Devuelve null si no le pertenece.
+function clasificarMovimiento(transaccion, idsCuentas) {
+    if (transaccion.type === "deposit") {
+        return "ingreso";
+    }
+
+    const origenEsDelUsuario = idsCuentas.includes(String(transaccion.accountId));
+    const destinoEsDelUsuario = idsCuentas.includes(String(transaccion.targetAccount));
+
+    if (transaccion.type === "withdrawal" || origenEsDelUsuario) {
+        return "egreso";
+    }
+    if (destinoEsDelUsuario) {
+        return "ingreso";
+    }
+    return null;
+}
 
 // Registra una transacción y devuelve el movimiento creado por el servidor.
 export async function registrarTransaccion({
