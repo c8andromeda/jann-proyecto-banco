@@ -1,11 +1,14 @@
 import {
     actualizar,
+    cuentaBloqueadaPorId,
     obtenerCuentaPorId,
     obtenerCuentasPorUsuario,
     registrarTransaccion
 } from "./api.js";
-import { mostrarError, mostrarExito } from "./alertas.js";
+import { mostrarError } from "./alertas.js";
+import { mostrarComprobante as mostrarComprobanteFinal } from "./comprobante.js";
 import { obtenerSesion } from "./session.js";
+import { validarMonto } from "./utils.js";
 
 const form = document.getElementById("depositoForm");
 const cuentaSelect = document.getElementById("cuentaSelect");
@@ -15,26 +18,11 @@ const montoFeedback = document.getElementById("montoFeedback");
 const btnDepositar = document.getElementById("btnDepositar");
 const alertaSesion = document.getElementById("alertaSesion");
 
-const comprobanteCard = document.getElementById("comprobanteCard");
-const compId = document.getElementById("compId");
-const compFecha = document.getElementById("compFecha");
-const compCuenta = document.getElementById("compCuenta");
-const compDescripcion = document.getElementById("compDescripcion");
-const compMonto = document.getElementById("compMonto");
-const compSaldoAnterior = document.getElementById("compSaldoAnterior");
-const compSaldoNuevo = document.getElementById("compSaldoNuevo");
-const btnNuevoDeposito = document.getElementById("btnNuevoDeposito");
-
 const formatoMoneda = new Intl.NumberFormat("es-CO", {
     style: "currency",
     currency: "COP",
     minimumFractionDigits: 0,
     maximumFractionDigits: 2
-});
-
-const formatoFecha = new Intl.DateTimeFormat("es-CO", {
-    dateStyle: "medium",
-    timeStyle: "short"
 });
 
 const TIPOS_CUENTA = {
@@ -71,30 +59,6 @@ function normalizarIdReferencia(id) {
     return texto;
 }
 
-function validarMonto(valorTexto) {
-    const limpio = valorTexto.trim();
-
-    if (limpio === "") {
-        return { valido: false, mensaje: "Debes ingresar un monto a depositar." };
-    }
-
-    const monto = Number(limpio);
-
-    if (!Number.isFinite(monto)) {
-        return { valido: false, mensaje: "Ingresa un monto numérico válido." };
-    }
-
-    if (monto <= 0) {
-        return { valido: false, mensaje: "El monto debe ser mayor a $0." };
-    }
-
-    if (!/^\d+(\.\d{1,2})?$/.test(limpio)) {
-        return { valido: false, mensaje: "El monto debe ser positivo y tener máximo 2 decimales." };
-    }
-
-    return { valido: true, monto };
-}
-
 function actualizarInfoSaldoSeleccionado() {
     const cuenta = cuentasUsuario.find((item) => String(item.id) === cuentaSelect.value);
 
@@ -106,6 +70,14 @@ function actualizarInfoSaldoSeleccionado() {
 
     saldoActualInfo.textContent = `Saldo disponible: ${formatearMoneda(cuenta.balance)}`;
     saldoActualInfo.classList.remove("d-none");
+}
+
+function actualizarDisponibilidadDeposito() {
+    const cuenta = cuentasUsuario.find((item) => String(item.id) === cuentaSelect.value);
+    const puedeOperar = Boolean(cuenta && cuenta.status === "active");
+
+    montoInput.disabled = !puedeOperar;
+    btnDepositar.disabled = !puedeOperar;
 }
 
 function bloquearFormulario(mensajeAlerta) {
@@ -122,7 +94,7 @@ async function cargarCuentas(cuentaSeleccionadaId = "") {
     }
 
     const cuentas = await obtenerCuentasPorUsuario(sesionActual.id);
-    cuentasUsuario = cuentas.filter((cuenta) => cuenta.status === "active");
+    cuentasUsuario = cuentas;
 
     cuentaSelect.innerHTML = "";
 
@@ -146,7 +118,9 @@ async function cargarCuentas(cuentaSeleccionadaId = "") {
     for (const cuenta of cuentasUsuario) {
         const opcion = document.createElement("option");
         opcion.value = String(cuenta.id);
-        opcion.textContent = `${traducirTipoCuenta(cuenta.type)} • ${cuenta.number} (${formatearMoneda(cuenta.balance)})`;
+        const bloqueada = cuenta.status !== "active";
+        opcion.disabled = bloqueada;
+        opcion.textContent = `${traducirTipoCuenta(cuenta.type)} • ${cuenta.number} (${formatearMoneda(cuenta.balance)})${bloqueada ? " (bloqueada)" : ""}`;
         cuentaSelect.appendChild(opcion);
     }
 
@@ -155,8 +129,7 @@ async function cargarCuentas(cuentaSeleccionadaId = "") {
     }
 
     cuentaSelect.disabled = false;
-    montoInput.disabled = false;
-    btnDepositar.disabled = false;
+    actualizarDisponibilidadDeposito();
     actualizarInfoSaldoSeleccionado();
 }
 
@@ -200,35 +173,14 @@ async function confirmarResumenDeposito(cuenta, monto, nuevoSaldo) {
     return resultado.isConfirmed;
 }
 
-function mostrarComprobante(cuenta, movimiento, saldoAnterior) {
-    compId.textContent = movimiento.id;
-    compFecha.textContent = formatoFecha.format(new Date(movimiento.date));
-    compCuenta.textContent = `${traducirTipoCuenta(cuenta.type)} • ${cuenta.number}`;
-    compDescripcion.textContent = movimiento.description;
-    compMonto.textContent = `+${formatearMoneda(movimiento.amount)}`;
-    compSaldoAnterior.textContent = formatearMoneda(saldoAnterior);
-    compSaldoNuevo.textContent = formatearMoneda(movimiento.balanceAfter);
-
-    comprobanteCard.classList.remove("d-none");
-    comprobanteCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
-}
-
 cuentaSelect.addEventListener("change", () => {
     cuentaSelect.classList.remove("is-invalid");
+    actualizarDisponibilidadDeposito();
     actualizarInfoSaldoSeleccionado();
 });
 
 montoInput.addEventListener("input", () => {
     montoInput.classList.remove("is-invalid");
-});
-
-btnNuevoDeposito.addEventListener("click", () => {
-    comprobanteCard.classList.add("d-none");
-    form.reset();
-    cuentaSelect.classList.remove("is-invalid");
-    montoInput.classList.remove("is-invalid");
-    actualizarInfoSaldoSeleccionado();
-    cuentaSelect.focus();
 });
 
 form.addEventListener("submit", async (event) => {
@@ -246,15 +198,6 @@ form.addEventListener("submit", async (event) => {
         return;
     }
 
-    const validacion = validarMonto(montoInput.value);
-    if (!validacion.valido) {
-        montoFeedback.textContent = validacion.mensaje;
-        montoInput.classList.add("is-invalid");
-        mostrarError(validacion.mensaje);
-        return;
-    }
-
-    const monto = validacion.monto;
     btnDepositar.disabled = true;
 
     try {
@@ -265,11 +208,20 @@ form.addEventListener("submit", async (event) => {
             return;
         }
 
-        if (cuenta.status !== "active") {
-            mostrarError("La cuenta seleccionada no se encuentra activa.");
+        if (await cuentaBloqueadaPorId(cuenta.id, cuenta)) {
+            await cargarCuentas(cuenta.id);
+            mostrarError("La cuenta seleccionada está bloqueada y no puede operar.");
             return;
         }
 
+        const validacion = validarMonto(montoInput.value, cuenta.balance);
+        if (!validacion.valido) {
+            montoFeedback.textContent = validacion.mensaje;
+            montoInput.classList.add("is-invalid");
+            return;
+        }
+
+        const monto = Number(montoInput.value.trim());
         const saldoAnterior = Number(cuenta.balance);
         const nuevoSaldo = Math.round((saldoAnterior + monto) * 100) / 100;
 
@@ -296,14 +248,25 @@ form.addEventListener("submit", async (event) => {
         montoInput.classList.remove("is-invalid");
         cuentaSelect.classList.remove("is-invalid");
 
-        mostrarComprobante(cuentaActualizada, movimiento, saldoAnterior);
-        mostrarExito("Depósito realizado correctamente.");
+        await mostrarComprobanteFinal({
+            movimiento,
+            tipo: "Depósito",
+            monto,
+            cuentas: [{ etiqueta: "Cuenta destino", numero: cuentaActualizada.number }],
+            saldos: [{ etiqueta: "Saldo resultante", saldo: movimiento.balanceAfter }],
+            onNuevaOperacion: () => {
+                form.reset();
+                cuentaSelect.classList.remove("is-invalid");
+                montoInput.classList.remove("is-invalid");
+                actualizarDisponibilidadDeposito();
+                actualizarInfoSaldoSeleccionado();
+                cuentaSelect.focus();
+            }
+        });
     } catch (error) {
         mostrarError(`No fue posible completar el depósito: ${error.message}`);
     } finally {
-        if (cuentasUsuario.length > 0) {
-            btnDepositar.disabled = false;
-        }
+        actualizarDisponibilidadDeposito();
     }
 });
 

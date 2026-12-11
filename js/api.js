@@ -126,6 +126,14 @@ export async function obtenerCuentaPorId(id) {
 }
 
 
+// Comprueba si una cuenta no está activa; puede reutilizar una cuenta recién leída.
+export async function cuentaBloqueadaPorId(id, cuentaLeida = null) {
+    const cuenta = cuentaLeida ?? await obtenerCuentaPorId(id);
+
+    return !cuenta || cuenta.status !== "active";
+}
+
+
 // Recibe el ID de una cuenta y devuelve un arreglo con sus transacciones.
 export async function obtenerTransaccionesPorCuenta(cuentaId) {
     const transacciones = await obtener(`transactions?accountId=${encodeURIComponent(cuentaId)}`);
@@ -190,66 +198,26 @@ function clasificarMovimiento(transaccion, idsCuentas) {
     return null;
 }
 
-function obtenerTipoFiltro(movimiento, cuentaId) {
-    if (movimiento.type === "deposit") {
-        return "deposito";
-    }
-    if (movimiento.type === "withdrawal") {
-        return "retiro";
-    }
-    if (movimiento.type === "transfer" || movimiento.type === "transferencia") {
-        if (cuentaId) {
-            return String(movimiento.accountId) === String(cuentaId)
-                ? "transferencia enviada"
-                : "transferencia recibida";
-        }
-        return movimiento.tipoMovimiento === "egreso"
-            ? "transferencia enviada"
-            : "transferencia recibida";
-    }
-    return "";
-}
-
-// Filtra los movimientos que ya están cargados en la página.
-export function filtrarMovimientos(lista, filtros = {}) {
-    const { cuentaId = "", tipo = "", desde = "", hasta = "" } = filtros;
-    if (desde && hasta && hasta < desde) {
-        return [];
-    }
-
-    return lista.filter((movimiento) => {
-        const cuentaCoincide = !cuentaId
-            || String(movimiento.accountId) === String(cuentaId)
-            || String(movimiento.targetAccount) === String(cuentaId);
-        if (!cuentaCoincide) {
-            return false;
-        }
-
-        if (tipo && obtenerTipoFiltro(movimiento, cuentaId) !== tipo) {
-            return false;
-        }
-
-        if (desde || hasta) {
-            const fecha = new Date(movimiento.date);
-            if (Number.isNaN(fecha.getTime())) {
-                return false;
-            }
-
-            const diaMovimiento = fecha.toISOString().slice(0, 10);
-            if ((desde && diaMovimiento < desde) || (hasta && diaMovimiento > hasta)) {
-                return false;
-            }
-        }
-
-        return true;
-    });
-}
-
-// Registra una nueva transacción en el historial y devuelve el movimiento creado.
-export async function registrarTransaccion(datos) {
+// Registra una transacción y devuelve el movimiento creado por el servidor.
+export async function registrarTransaccion({
+    cuentaOrigen,
+    cuentaDestino,
+    tipo,
+    monto,
+    descripcion,
+    ...datos
+} = {}) {
+    const tipoTransaccion = tipo ?? datos.type;
+    const cuentaAsociada = datos.accountId ?? cuentaOrigen ?? cuentaDestino ?? null;
     const transaccion = {
         ...datos,
-        targetAccount: datos.targetAccount ?? null,
+        accountId: cuentaAsociada,
+        targetAccount: tipoTransaccion === "deposit"
+            ? datos.targetAccount ?? null
+            : cuentaDestino ?? datos.targetAccount ?? null,
+        type: tipoTransaccion,
+        amount: monto ?? datos.amount,
+        description: descripcion ?? datos.description,
         date: datos.date || new Date().toISOString()
     };
 

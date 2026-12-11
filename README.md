@@ -18,3 +18,25 @@ import { obtenerSesion } from "./session.js";
 
 const usuario = obtenerSesion();
 ```
+## Proteger páginas privadas (`js/guard.js`)
+
+`guard.js` revisa si hay una sesión activa con `obtenerSesion()`. Si no hay sesión, envía a la persona a `login.html`.
+
+### Cómo agregarlo a una página nueva
+Agrega esta línea dentro del `<head>` de la página privada:
+
+- Si la página está en la raíz del proyecto (como `plantilla.html`):
+
+```html
+<script type="module" src="./js/guard.js"></script>
+```
+
+- Si la página está dentro de `pages/` (por ejemplo `pages/dashboard.html`):
+
+```html
+<script type="module" src="../js/guard.js"></script>
+```
+
+`plantilla.html` ya lo incluye. Si creas una página copiando la plantilla dentro de `pages/`, recuerda cambiar `./` por `../` en las rutas.
+
+No se agrega en las páginas públicas: `login.html` y `pages/registro.html`.
