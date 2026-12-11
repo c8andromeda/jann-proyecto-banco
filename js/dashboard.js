@@ -5,11 +5,10 @@ import {
     enmascararCuenta
 } from "./utils.js";
 
-sessionStorage.setItem('user', 1);
-
 const saludo = document.getElementById('saludo');
 const resumen = document.getElementById('resumen');
 const saldo = document.getElementById('saldo');
+const userR = JSON.parse(sessionStorage.getItem('sesion'))
 
 const accountsContainer = document.getElementById('accounts-container');
 const transactionsContainer = document.getElementById('transactions-container');
@@ -22,11 +21,9 @@ async function cargarMovimientos() {
             obtener('transactions')
         ]);
 
-        const userId = sessionStorage.getItem('user');
-
         // Filtramos las cuentas del usuario
         const cuentasUsuario = cuentas.filter(
-            cuenta => cuenta.userId == userId
+            cuenta => cuenta.userId == userR.id
         );
 
         // Obtenemos los identificadores de sus cuentas
@@ -145,12 +142,9 @@ async function cargarCuentas() {
     try {
         const cuentas = await obtener('accounts');
 
-        // Obtenemos el ID del usuario que inició sesión
-        const userId = sessionStorage.getItem('user');
-
         // Filtramos únicamente las cuentas del usuario
         const cuentasUsuario = cuentas.filter(
-            cuenta => cuenta.userId == userId
+            cuenta => cuenta.userId == userR.id
         );
 
         // Si el usuario no tiene cuentas
@@ -256,7 +250,7 @@ async function obtenerUsuario() {
     const data = await obtener('users');
 
     const user = data.find(element =>
-        element.id == sessionStorage.getItem('user')
+        element.id == userR.id
     );
 
     return user;
@@ -264,7 +258,7 @@ async function obtenerUsuario() {
 
 async function obtenerCuentas() {
     const data = await obtener('accounts');
-    const userId = Number(sessionStorage.getItem('user'));
+    const userId = Number(userR.id);
 
     return data.filter(account => account.userId === userId);
 }
