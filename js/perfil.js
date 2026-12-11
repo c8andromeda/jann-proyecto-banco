@@ -10,6 +10,7 @@ const correo = document.getElementById("perfilEmail");
 const telefono = document.getElementById("perfilTelefono");
 const fecha = document.getElementById("perfilFecha");
 const formulario = document.getElementById("perfilForm");
+const btnCancelar = document.getElementById("btnCancelar");
 
 // Pide a JSON Server los datos del usuario que inició sesión y los muestra en el formulario.
 async function cargarPerfil() {
@@ -47,19 +48,19 @@ formulario.addEventListener("submit", async function (event) {
         phone: telefono.value.trim(),
         birthDate: fecha.value
     };
-        const edad = calcularEdad(datosNuevos.birthDate);
+    const edad = calcularEdad(datosNuevos.birthDate);
 
     if (isNaN(edad) || edad < 0) {
         mostrarError("Debes ingresar una fecha de nacimiento válida.");
         return;
     }
 
-    if (edad <18) {
+    if (edad < 18) {
         mostrarError("No puedes guardar esta fecha: debes ser mayor de 18 años.");
         return
     }
 
-    
+
     try {
         await actualizar("users", sesion.id, datosNuevos);
         actualizarSesion(datosNuevos);
@@ -68,4 +69,9 @@ formulario.addEventListener("submit", async function (event) {
     } catch {
         mostrarError("No fue posible guardar tus cambios. Inténtalo nuevamente.");
     }
+});
+
+// Descarta los cambios y vuelve a mostrar los datos guardados.
+btnCancelar.addEventListener("click", function () {
+    cargarPerfil();
 });
