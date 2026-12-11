@@ -1,12 +1,14 @@
-import { obtener } from "./api.js";
-import { obtenerSesion } from "./session.js";
-import { mostrarError } from "./alertas.js";
+import { obtener, actualizar } from "./api.js";
+import { obtenerSesion, actualizarSesion } from "./session.js";
+import { mostrarError, mostrarExito } from "./alertas.js";
+
 
 const nombre = document.getElementById("perfilNombre");
 const documento = document.getElementById("perfilDocumento");
 const correo = document.getElementById("perfilEmail");
 const telefono = document.getElementById("perfilTelefono");
 const fecha = document.getElementById("perfilFecha");
+const formulario = document.getElementById("perfilForm");
 
 // Pide a JSON Server los datos del usuario que inició sesión y los muestra en el formulario.
 async function cargarPerfil() {
@@ -31,3 +33,26 @@ async function cargarPerfil() {
 }
 
 cargarPerfil();
+
+// Guarda los cambios del perfil. El documento no se envía, así no se puede modificar.
+formulario.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    const sesion = obtenerSesion();
+
+    const datosNuevos = {
+        name: nombre.value.trim(),
+        email: correo.value.trim(),
+        phone: telefono.value.trim(),
+        birthDate: fecha.value
+    };
+
+    try {
+        await actualizar("users", sesion.id, datosNuevos);
+        actualizarSesion(datosNuevos);
+        mostrarExito("Tus datos se actualizaron correctamente.");
+
+    } catch {
+        mostrarError("No fue posible guardar tus cambios. Inténtalo nuevamente.");
+    }
+});
