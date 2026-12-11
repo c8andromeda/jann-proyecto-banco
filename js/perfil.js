@@ -42,12 +42,13 @@ formulario.addEventListener("submit", async function (event) {
 
     const sesion = obtenerSesion();
 
-    const datosNuevos = {
+        const datosNuevos = {
         name: nombre.value.trim(),
         email: correo.value.trim(),
         phone: telefono.value.trim(),
         birthDate: fecha.value
     };
+
     const edad = calcularEdad(datosNuevos.birthDate);
 
     if (isNaN(edad) || edad < 0) {
@@ -57,7 +58,7 @@ formulario.addEventListener("submit", async function (event) {
 
     if (edad < 18) {
         mostrarError("No puedes guardar esta fecha: debes ser mayor de 18 años.");
-        return
+        return;
     }
 
 
