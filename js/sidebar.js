@@ -18,7 +18,7 @@ export function renderSidebar() {
                     </button>
                 </div>
 
-                <nav class="d-flex flex-column alig p-3">
+                <nav class="d-flex flex-column p-3">
                     <a href="#" class="nav-link"> <i class="bi bi-house-door"></i> Inicio </a>
                     <a href="#" class="nav-link"> <i class="bi bi-wallet2"></i> Mis cuentas </a>
                     <a href="${rutaTransferencias}" class="nav-link"> <i class="bi bi-arrow-left-right"></i> Transferencias </a>
