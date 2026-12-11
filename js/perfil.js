@@ -1,6 +1,7 @@
 import { obtener, actualizar } from "./api.js";
 import { obtenerSesion, actualizarSesion } from "./session.js";
 import { mostrarError, mostrarExito } from "./alertas.js";
+import { calcularEdad } from "./utils.js";
 
 
 const nombre = document.getElementById("perfilNombre");
@@ -46,7 +47,19 @@ formulario.addEventListener("submit", async function (event) {
         phone: telefono.value.trim(),
         birthDate: fecha.value
     };
+        const edad = calcularEdad(datosNuevos.birthDate);
 
+    if (isNaN(edad) || edad < 0) {
+        mostrarError("Debes ingresar una fecha de nacimiento válida.");
+        return;
+    }
+
+    if (edad <18) {
+        mostrarError("No puedes guardar esta fecha: debes ser mayor de 18 años.");
+        return
+    }
+
+    
     try {
         await actualizar("users", sesion.id, datosNuevos);
         actualizarSesion(datosNuevos);
