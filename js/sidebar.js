@@ -8,6 +8,9 @@ export function renderSidebar() {
     const rutaTransferencias = window.location.pathname.includes("/pages/")
         ? "./transferir.html"
         : "./pages/transferir.html";
+    const rutaCuentas = window.location.pathname.includes("/pages/")
+        ? "./cuentas.html"
+        : "./pages/cuentas.html";
 
     sidebar.innerHTML = `
                     <div class="d-flex align-items-center gap-2 p-4">
@@ -20,7 +23,7 @@ export function renderSidebar() {
 
                 <nav class="d-flex flex-column p-3">
                     <a href="#" class="nav-link"> <i class="bi bi-house-door"></i> Inicio </a>
-                    <a href="#" class="nav-link"> <i class="bi bi-wallet2"></i> Mis cuentas </a>
+                    <a href="${rutaCuentas}" class="nav-link"> <i class="bi bi-wallet2"></i> Mis cuentas </a>
                     <a href="${rutaTransferencias}" class="nav-link"> <i class="bi bi-arrow-left-right"></i> Transferencias </a>
                     <a href="#" class="nav-link"> <i class="bi bi-plus-circle"></i> Depósitos </a>
                     <a href="${rutaRetiros}" class="nav-link"> <i class="bi bi-dash-circle"></i> Retiros </a>
@@ -35,7 +38,7 @@ export function renderSidebar() {
                 </div>
     `;
 
-     activarCerrarSesion(document.getElementById("btnCerrarSesion"));
+    activarCerrarSesion(document.getElementById("btnCerrarSesion"));
 }
 
 renderSidebar();
