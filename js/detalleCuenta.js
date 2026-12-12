@@ -1,6 +1,6 @@
 import { obtenerCuentaPorId } from "./api.js";
 import { obtenerSesion } from "./session.js";
-import { formatearMoneda } from "./utils.js";
+import { formatearMoneda, validarCuenta } from "./utils.js";
 
 const contenedorDetalle = document.getElementById("contenedorDetalle");
 const tipoCuenta = document.getElementById("tipoCuenta");
@@ -56,6 +56,11 @@ async function cargarDetalleCuenta() {
 
     try {
         const cuenta = await obtenerCuentaPorId(idCuenta);
+
+        if (!validarCuenta(cuenta)) {
+            mostrarErrorDetalle("La cuenta contiene datos inválidos.");
+            return;
+        }
 
         if (String(cuenta.userId) !== String(usuario.id)) {
             window.location.replace("./cuentas.html");
