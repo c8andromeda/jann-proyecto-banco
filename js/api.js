@@ -137,11 +137,20 @@ export async function actualizarEstadoCuenta(id, estado) {
 }
 
 
-// Comprueba si una cuenta no está activa; puede reutilizar una cuenta recién leída.
+// Comprueba si una cuenta está bloqueada.
+export function cuentaBloqueada(cuenta) {
+    return cuenta.status === "blocked";
+}
+
+// Consulta la cuenta por su ID si no se proporciona una cuenta previamente leída.
 export async function cuentaBloqueadaPorId(id, cuentaLeida = null) {
     const cuenta = cuentaLeida ?? await obtenerCuentaPorId(id);
 
-    return !cuenta || cuenta.status !== "active";
+    if (!cuenta || cuenta.status !== "active") {
+        return true;
+    }
+
+    return false;
 }
 
 
