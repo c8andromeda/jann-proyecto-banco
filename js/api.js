@@ -125,6 +125,17 @@ export async function obtenerCuentaPorId(id) {
     return await obtener(`accounts/${encodeURIComponent(id)}`);
 }
 
+// Actualiza el estado de una cuenta y devuelve la cuenta actualizada.
+export async function actualizarEstadoCuenta(id, estado) {
+    if (estado !== "active" && estado !== "blocked") {
+        throw new Error("Estado de cuenta inválido.");
+    }
+
+    return await actualizar("accounts", encodeURIComponent(id), {
+        status: estado
+    });
+}
+
 
 // Comprueba si una cuenta no está activa; puede reutilizar una cuenta recién leída.
 export async function cuentaBloqueadaPorId(id, cuentaLeida = null) {
