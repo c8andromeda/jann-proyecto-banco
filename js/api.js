@@ -141,6 +141,65 @@ export async function obtenerTransaccionesPorCuenta(cuentaId) {
     return transacciones;
 }
 
+export async function obtenerMovimientosCuenta(cuentaId) {
+    const movimientosOrigen = await obtenerTransaccionesPorCuenta(cuentaId);
+
+    const movimientosDestino = await obtener(
+        `transactions?targetAccount=${encodeURIComponent(cuentaId)}`
+    );
+
+    const movimientos = movimientosOrigen.concat(movimientosDestino);
+
+    const idsVistos = [];
+    const movimientosUnicos = [];
+
+    for (const movimiento of movimientos) {
+        const id = String(movimiento.id);
+
+        if (!idsVistos.includes(id)) {
+            const tipoMovimiento = clasificarMovimientoCuenta(movimiento, cuentaId);
+
+            if (tipoMovimiento !== null) {
+                movimiento.tipoMovimiento = tipoMovimiento;
+
+                idsVistos.push(id);
+                movimientosUnicos.push(movimiento);
+            }
+        }
+    }
+
+    movimientosUnicos.sort((a, b) => {
+        const fechaA = new Date(a.date);
+        const fechaB = new Date(b.date);
+
+        return fechaB - fechaA;
+    });
+
+    return movimientosUnicos;
+}
+
+function clasificarMovimientoCuenta(movimiento, cuentaId) {
+    if (movimiento.type === "deposit") {
+        return "ingreso";
+    }
+
+    if (movimiento.type === "withdrawal" || movimiento.type === "retiro") {
+        return "egreso";
+    }
+
+    if (movimiento.type === "transfer" || movimiento.type === "transferencia") {
+        if (String(movimiento.accountId) === String(cuentaId)) {
+            return "egreso";
+        }
+
+        if (String(movimiento.targetAccount) === String(cuentaId)) {
+            return "ingreso";
+        }
+    }
+
+    return null;
+}
+
 // Devuelve los movimientos de todas las cuentas del usuario, vistos desde su perspectiva.
 // Devuelve los movimientos de todas las cuentas del usuario, vistos desde su perspectiva.
 export async function obtenerMovimientosUsuario(userId) {
