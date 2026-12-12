@@ -1,4 +1,4 @@
-import { obtener, actualizar } from "./api.js";
+import { obtener, actualizar, obtenerUsuarioPorCorreo } from "./api.js";
 import { obtenerSesion, actualizarSesion } from "./session.js";
 import { mostrarError, mostrarExito } from "./alertas.js";
 import { calcularEdad } from "./utils.js";
@@ -58,14 +58,14 @@ formulario.addEventListener("submit", async function (event) {
 
     const sesion = obtenerSesion();
 
-        const datosNuevos = {
+    const datosNuevos = {
         name: nombre.value.trim(),
         email: correo.value.trim(),
         phone: telefono.value.trim(),
         birthDate: fecha.value
     };
 
-       limpiarErrores();
+    limpiarErrores();
 
     let hayErrores = false;
 
@@ -102,6 +102,12 @@ formulario.addEventListener("submit", async function (event) {
     }
 
     try {
+        const usuarioConEseCorreo = await obtenerUsuarioPorCorreo(datosNuevos.email);
+
+        if (usuarioConEseCorreo && usuarioConEseCorreo.id !== sesion.id) {
+            mostrarErrorCampo(correo, "Este correo ya lo tiene otro usuario.");
+            return;
+        }
         await actualizar("users", sesion.id, datosNuevos);
         actualizarSesion(datosNuevos);
         mostrarExito("Tus datos se actualizaron correctamente.");
