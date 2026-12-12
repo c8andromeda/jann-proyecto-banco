@@ -65,18 +65,41 @@ formulario.addEventListener("submit", async function (event) {
         birthDate: fecha.value
     };
 
+       limpiarErrores();
+
+    let hayErrores = false;
+
+    if (datosNuevos.name.length < 3) {
+        mostrarErrorCampo(nombre, "Escribe tu nombre completo.");
+        hayErrores = true;
+    }
+
+    if (datosNuevos.email === "") {
+        mostrarErrorCampo(correo, "El correo es obligatorio.");
+        hayErrores = true;
+    } else if (!datosNuevos.email.includes("@") || !datosNuevos.email.includes(".")) {
+        mostrarErrorCampo(correo, "Escribe un correo electrónico válido.");
+        hayErrores = true;
+    }
+
+    if (!/^3\d{9}$/.test(datosNuevos.phone)) {
+        mostrarErrorCampo(telefono, "El teléfono debe tener 10 números y empezar por 3.");
+        hayErrores = true;
+    }
+
     const edad = calcularEdad(datosNuevos.birthDate);
 
     if (isNaN(edad) || edad < 0) {
-        mostrarError("Debes ingresar una fecha de nacimiento válida.");
-        return;
+        mostrarErrorCampo(fecha, "Ingresa una fecha de nacimiento válida.");
+        hayErrores = true;
+    } else if (edad < 18) {
+        mostrarErrorCampo(fecha, "Debes ser mayor de 18 años.");
+        hayErrores = true;
     }
 
-    if (edad < 18) {
-        mostrarError("No puedes guardar esta fecha: debes ser mayor de 18 años.");
+    if (hayErrores) {
         return;
     }
-
 
     try {
         await actualizar("users", sesion.id, datosNuevos);
