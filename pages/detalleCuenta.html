@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <script type="module" src="../js/guard.js"></script>
+    <title>Detalle de cuenta</title>
+</head>
+
+<body>
+    <div class="container-fluid p-0">
+        <div class="row g-0 min-vh-100">
+
+            <!-- SIDEBAR -->
+            <aside class="col-lg-2 sidebar d-flex flex-column offcanvas-lg offcanvas-start" id="sidebar" tabindex="-1"
+                aria-label="Menú principal">
+            </aside>
+
+            <!-- CONTENIDO -->
+            <div class="col-12 col-lg-10">
+                <button class="btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar"
+                    aria-controls="sidebar" aria-label="Abrir menú">
+
+                    <i class="bi bi-list fs-2 btn-menu"></i>
+                </button>
+
+                <div class="container mt-5">
+                    <div class="row g-3">
+
+                        <div class="col-12">
+                            <a href="./cuentas.html" class="small text-primary">
+                                <i class="bi bi-arrow-left"></i>
+                                Volver a Mis cuentas
+                            </a>
+                            <h1 class="text-primary">Detalle de cuenta</h1>
+                        </div>
+
+                        <div class="col-12 d-none" id="contenedorError">
+                            <div class="alert alert-danger" role="alert">
+                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                <span id="mensajeError"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-12 d-none" id="contenedorDetalle">
+                            <div class="card">
+                                <div class="card-body p-4">
+                                    <div
+                                        class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                                        <div>
+                                            <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+
+                                                <h3 class="text-primary mb-0" id="tipoCuenta"></h3>
+
+                                                <span class="badge rounded-pill" id="estadoCuenta"></span>
+
+                                            </div>
+
+                                            <p class="mb-1">
+                                                Número de cuenta:
+                                                <strong id="numeroCuenta"></strong>
+                                            </p>
+
+                                            <small id="textoSaldo"></small>
+
+                                            <h2 class="text-primary mb-0" id="saldoCuenta"></h2>
+                                        </div>
+
+                                        <div class="d-flex flex-wrap gap-2">
+
+                                            <button class="btn btn-primary" type="button" id="btnTransferir" disabled>
+                                                <i class="bi bi-send"></i>
+                                                Transferir
+                                            </button>
+
+                                            <button class="btn btn-danger" type="button" id="btnBloquearCuenta"
+                                                disabled>
+                                                <i class="bi bi-lock"></i>
+                                                Bloquear cuenta
+                                            </button>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 d-none" id="contenedorMovimientos">
+                            <h4 class="mb-3">Movimientos de la cuenta</h4>
+
+                            <div class="card overflow-hidden">
+                                <div class="table-responsive">
+
+                                    <table class="table table-hover align-middle mb-0">
+
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th scope="col">Fecha</th>
+                                                <th scope="col">Tipo</th>
+                                                <th scope="col">Descripción</th>
+                                                <th scope="col" class="text-end">Monto</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody id="tablaMovimientos"></tbody>
+
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="../js/sidebar.js"></script>
+    <script type="module" src="../js/detalleCuenta.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
+        crossorigin="anonymous"></script>
+
+</body>
+
+</html>
