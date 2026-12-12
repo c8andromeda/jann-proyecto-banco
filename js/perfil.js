@@ -101,6 +101,8 @@ formulario.addEventListener("submit", async function (event) {
         return;
     }
 
+    btnGuardar.disabled = true;
+
     try {
         const usuarioConEseCorreo = await obtenerUsuarioPorCorreo(datosNuevos.email);
 
@@ -114,6 +116,8 @@ formulario.addEventListener("submit", async function (event) {
 
     } catch {
         mostrarError("No fue posible guardar tus cambios. Inténtalo nuevamente.");
+    } finally {
+        btnGuardar.disabled = false;
     }
 });
 
