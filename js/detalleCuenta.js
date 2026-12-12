@@ -1,6 +1,7 @@
-import { obtenerCuentaPorId, obtenerMovimientosCuenta } from "./api.js";
+import { obtenerCuentaPorId, obtenerMovimientosCuenta, actualizarEstadoCuenta } from "./api.js";
 import { obtenerSesion } from "./session.js";
 import { formatearMoneda, validarCuenta, formatearFecha } from "./utils.js";
+import { confirmar, mostrarError, mostrarExito } from "./alertas.js";
 
 const contenedorDetalle = document.getElementById("contenedorDetalle");
 const tipoCuenta = document.getElementById("tipoCuenta");
@@ -12,15 +13,37 @@ const contenedorError = document.getElementById("contenedorError");
 const mensajeError = document.getElementById("mensajeError");
 const contenedorMovimientos = document.getElementById("contenedorMovimientos");
 const tablaMovimientos = document.getElementById("tablaMovimientos");
+const btnBloquearCuenta = document.getElementById("btnBloquearCuenta");
+const iconoBloqueo = document.getElementById("iconoBloqueo");
+const textoBloqueo = document.getElementById("textoBloqueo");
+const avisoCuentaBloqueada = document.getElementById("avisoCuentaBloqueada");
 
 const usuario = obtenerSesion();
 const parametros = new URLSearchParams(window.location.search);
 const idCuenta = parametros.get("id");
+let cuentaActual = null;
 
 function mostrarErrorDetalle(mensaje) {
     mensajeError.textContent = mensaje;
     contenedorDetalle.classList.add("d-none");
     contenedorError.classList.remove("d-none");
+}
+
+function mostrarEstadoBloqueo(cuenta) {
+    if (cuenta.status === "active") {
+        btnBloquearCuenta.className = "btn btn-danger";
+        iconoBloqueo.className = "bi bi-lock";
+        textoBloqueo.textContent = "Bloquear cuenta";
+
+        avisoCuentaBloqueada.classList.add("d-none");
+
+    } else if (cuenta.status === "blocked") {
+        btnBloquearCuenta.className = "btn btn-success";
+        iconoBloqueo.className = "bi bi-unlock";
+        textoBloqueo.textContent = "Desbloquear cuenta";
+
+        avisoCuentaBloqueada.classList.remove("d-none");
+    }
 }
 
 function mostrarDetalleCuenta(cuenta) {
@@ -42,6 +65,8 @@ function mostrarDetalleCuenta(cuenta) {
         estadoCuenta.className = "badge rounded-pill bg-danger-subtle text-danger";
         textoSaldo.textContent = "Saldo retenido";
     }
+
+    mostrarEstadoBloqueo(cuenta);
 
     contenedorDetalle.classList.remove("d-none");
 }
@@ -133,6 +158,56 @@ async function cargarMovimientos(cuentaId) {
     }
 }
 
+async function cambiarEstadoCuenta() {
+    if (cuentaActual === null) {
+        return;
+    }
+
+    btnBloquearCuenta.disabled = true;
+
+    try {
+        let nuevoEstado;
+        let titulo;
+        let mensaje;
+
+        if (cuentaActual.status === "active") {
+            nuevoEstado = "blocked";
+            titulo = "¿Bloquear cuenta?";
+            mensaje = "Una cuenta bloqueada no puede realizar operaciones.";
+        } else {
+            nuevoEstado = "active";
+            titulo = "¿Desbloquear cuenta?";
+            mensaje = "La cuenta volverá a estar disponible para realizar operaciones.";
+        }
+
+        const confirmado = await confirmar(titulo, mensaje);
+
+        if (!confirmado) {
+            return;
+        }
+
+        cuentaActual = await actualizarEstadoCuenta(
+            cuentaActual.id,
+            nuevoEstado
+        );
+
+        mostrarDetalleCuenta(cuentaActual);
+
+        if (nuevoEstado === "blocked") {
+            await mostrarExito("La cuenta se bloqueó correctamente.");
+        } else {
+            await mostrarExito("La cuenta se desbloqueó correctamente.");
+        }
+
+    } catch (error) {
+        console.error("Error al cambiar el estado:", error);
+        await mostrarError("No se pudo cambiar el estado de la cuenta.");
+
+    } finally {
+        btnBloquearCuenta.disabled = false;
+    }
+}
+
 async function cargarDetalleCuenta() {
     if (!usuario || usuario.id == null) {
         return;
@@ -156,8 +231,10 @@ async function cargarDetalleCuenta() {
             return;
         }
 
-        mostrarDetalleCuenta(cuenta);
-        await cargarMovimientos(cuenta.id);
+        cuentaActual = cuenta;
+        mostrarDetalleCuenta(cuentaActual);
+        btnBloquearCuenta.disabled = false;
+        await cargarMovimientos(cuentaActual.id);
 
     } catch (error) {
         console.error("Error al cargar la cuenta:", error);
@@ -169,5 +246,7 @@ async function cargarDetalleCuenta() {
         }
     }
 }
+
+btnBloquearCuenta.addEventListener("click", cambiarEstadoCuenta);
 
 cargarDetalleCuenta();

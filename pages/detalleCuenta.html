@@ -80,13 +80,19 @@
 
                                             <button class="btn btn-danger" type="button" id="btnBloquearCuenta"
                                                 disabled>
-                                                <i class="bi bi-lock"></i>
-                                                Bloquear cuenta
+                                                <i class="bi bi-lock" id="iconoBloqueo"></i>
+                                                <span id="textoBloqueo">Bloquear cuenta</span>
                                             </button>
 
                                         </div>
                                     </div>
                                 </div>
+                            </div>
+
+                            <div class="alert alert-warning mt-3 mb-0 d-none" id="avisoCuentaBloqueada" role="alert">
+                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                Esta cuenta está bloqueada y no puede realizar operaciones.
+                                Desbloquéala para volver a operar.
                             </div>
                         </div>
 
