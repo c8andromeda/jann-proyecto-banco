@@ -4,7 +4,9 @@
         "**/*.scss",
         "**/*.sass",
         "**/*.ts",
-        "db.json",
+        "node_modules/**",
+        "venv/**",
+        ".venv/**",
         "**/db.json",
         "**/*.json"
     ]
