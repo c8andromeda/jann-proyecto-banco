@@ -11,6 +11,22 @@ const telefono = document.getElementById("perfilTelefono");
 const fecha = document.getElementById("perfilFecha");
 const formulario = document.getElementById("perfilForm");
 const btnCancelar = document.getElementById("btnCancelar");
+const btnGuardar = document.getElementById("btnGuardar");
+const camposEditables = [nombre, correo, telefono, fecha];
+
+// Marca un campo en rojo y muestra el mensaje de error debajo de él.
+function mostrarErrorCampo(campo, mensaje) {
+    campo.classList.add("is-invalid");
+    campo.nextElementSibling.textContent = mensaje;
+}
+
+// Quita los errores de todos los campos editables.
+function limpiarErrores() {
+    camposEditables.forEach(function (campo) {
+        campo.classList.remove("is-invalid");
+        campo.nextElementSibling.textContent = "";
+    });
+}
 
 // Pide a JSON Server los datos del usuario que inició sesión y los muestra en el formulario.
 async function cargarPerfil() {
