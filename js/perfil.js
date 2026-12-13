@@ -13,6 +13,12 @@ const formulario = document.getElementById("perfilForm");
 const btnCancelar = document.getElementById("btnCancelar");
 const btnGuardar = document.getElementById("btnGuardar");
 const camposEditables = [nombre, correo, telefono, fecha];
+const contrasenaActual = document.getElementById("contrasenaActual");
+const contrasenaNueva = document.getElementById("contrasenaNueva");
+const contrasenaConfirmar = document.getElementById("contrasenaConfirmar");
+const verActual = document.getElementById("verActual");
+const verNueva = document.getElementById("verNueva");
+const verConfirmar = document.getElementById("verConfirmar");
 
 // Marca un campo en rojo y muestra el mensaje de error debajo de él.
 function mostrarErrorCampo(campo, mensaje) {
@@ -26,6 +32,17 @@ function limpiarErrores(campos) {
         campo.classList.remove("is-invalid");
         campo.parentElement.querySelector(".invalid-feedback").textContent = "";
     });
+}
+
+// Muestra u oculta la contraseña de un campo y cambia el ícono del botón.
+function alternarVisibilidad(campo, boton) {
+    if (campo.type === "password") {
+        campo.type = "text";
+        boton.innerHTML = '<i class="bi bi-eye-slash"></i>';
+    } else {
+        campo.type = "password";
+        boton.innerHTML = '<i class="bi bi-eye"></i>';
+    }
 }
 
 // Pide a JSON Server los datos del usuario que inició sesión y los muestra en el formulario.
@@ -125,4 +142,17 @@ formulario.addEventListener("submit", async function (event) {
 btnCancelar.addEventListener("click", function () {
     limpiarErrores(camposEditables);
     cargarPerfil();
+});
+
+// Botones para mostrar u ocultar cada contraseña.
+verActual.addEventListener("click", function () {
+    alternarVisibilidad(contrasenaActual, verActual);
+});
+
+verNueva.addEventListener("click", function () {
+    alternarVisibilidad(contrasenaNueva, verNueva);
+});
+
+verConfirmar.addEventListener("click", function () {
+    alternarVisibilidad(contrasenaConfirmar, verConfirmar);
 });
