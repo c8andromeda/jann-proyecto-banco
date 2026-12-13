@@ -19,6 +19,9 @@ const contrasenaConfirmar = document.getElementById("contrasenaConfirmar");
 const verActual = document.getElementById("verActual");
 const verNueva = document.getElementById("verNueva");
 const verConfirmar = document.getElementById("verConfirmar");
+const formularioContrasena = document.getElementById("contrasenaForm");
+const btnActualizarContrasena = document.getElementById("btnActualizarContrasena");
+const camposContrasena = [contrasenaActual, contrasenaNueva, contrasenaConfirmar];
 
 // Marca un campo en rojo y muestra el mensaje de error debajo de él.
 function mostrarErrorCampo(campo, mensaje) {
@@ -155,4 +158,40 @@ verNueva.addEventListener("click", function () {
 
 verConfirmar.addEventListener("click", function () {
     alternarVisibilidad(contrasenaConfirmar, verConfirmar);
+});
+
+// Cambia la contraseña: valida la actual, que la nueva coincida y que sea distinta.
+formularioContrasena.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    const sesion = obtenerSesion();
+    const actual = contrasenaActual.value;
+    const nueva = contrasenaNueva.value;
+    const confirmar = contrasenaConfirmar.value;
+
+    limpiarErrores(camposContrasena);
+
+    let hayErrores = false;
+
+    if (actual === "") {
+        mostrarErrorCampo(contrasenaActual, "Escribe tu contraseña actual.");
+        hayErrores = true;
+    }
+
+    if (nueva.length < 8) {
+        mostrarErrorCampo(contrasenaNueva, "La nueva contraseña debe tener mínimo 8 caracteres.");
+        hayErrores = true;
+    } else if (nueva === actual) {
+        mostrarErrorCampo(contrasenaNueva, "La nueva contraseña debe ser distinta de la actual.");
+        hayErrores = true;
+    }
+
+    if (confirmar !== nueva) {
+        mostrarErrorCampo(contrasenaConfirmar, "Las contraseñas no coinciden.");
+        hayErrores = true;
+    }
+
+    if (hayErrores) {
+        return;
+    }
 });
