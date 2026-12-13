@@ -17,14 +17,14 @@ const camposEditables = [nombre, correo, telefono, fecha];
 // Marca un campo en rojo y muestra el mensaje de error debajo de él.
 function mostrarErrorCampo(campo, mensaje) {
     campo.classList.add("is-invalid");
-    campo.nextElementSibling.textContent = mensaje;
+    campo.parentElement.querySelector(".invalid-feedback").textContent = mensaje;
 }
 
-// Quita los errores de todos los campos editables.
-function limpiarErrores() {
-    camposEditables.forEach(function (campo) {
+// Quita los errores de los campos que recibe.
+function limpiarErrores(campos) {
+    campos.forEach(function (campo) {
         campo.classList.remove("is-invalid");
-        campo.nextElementSibling.textContent = "";
+        campo.parentElement.querySelector(".invalid-feedback").textContent = "";
     });
 }
 
@@ -64,8 +64,7 @@ formulario.addEventListener("submit", async function (event) {
         phone: telefono.value.trim(),
         birthDate: fecha.value
     };
-
-    limpiarErrores();
+    limpiarErrores(camposEditables);
 
     let hayErrores = false;
 
@@ -124,6 +123,6 @@ formulario.addEventListener("submit", async function (event) {
 
 // Descarta los cambios y vuelve a mostrar los datos guardados.
 btnCancelar.addEventListener("click", function () {
-     limpiarErrores();
+    limpiarErrores(camposEditables);
     cargarPerfil();
 });
