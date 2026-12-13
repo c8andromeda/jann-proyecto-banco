@@ -1,4 +1,4 @@
-import { obtener, actualizar } from "./api.js";
+import { obtener, actualizar, obtenerUsuarioPorCorreo } from "./api.js";
 import { obtenerSesion, actualizarSesion } from "./session.js";
 import { mostrarError, mostrarExito } from "./alertas.js";
 import { calcularEdad } from "./utils.js";
@@ -11,6 +11,22 @@ const telefono = document.getElementById("perfilTelefono");
 const fecha = document.getElementById("perfilFecha");
 const formulario = document.getElementById("perfilForm");
 const btnCancelar = document.getElementById("btnCancelar");
+const btnGuardar = document.getElementById("btnGuardar");
+const camposEditables = [nombre, correo, telefono, fecha];
+
+// Marca un campo en rojo y muestra el mensaje de error debajo de él.
+function mostrarErrorCampo(campo, mensaje) {
+    campo.classList.add("is-invalid");
+    campo.nextElementSibling.textContent = mensaje;
+}
+
+// Quita los errores de todos los campos editables.
+function limpiarErrores() {
+    camposEditables.forEach(function (campo) {
+        campo.classList.remove("is-invalid");
+        campo.nextElementSibling.textContent = "";
+    });
+}
 
 // Pide a JSON Server los datos del usuario que inició sesión y los muestra en el formulario.
 async function cargarPerfil() {
@@ -42,37 +58,72 @@ formulario.addEventListener("submit", async function (event) {
 
     const sesion = obtenerSesion();
 
-        const datosNuevos = {
+    const datosNuevos = {
         name: nombre.value.trim(),
         email: correo.value.trim(),
         phone: telefono.value.trim(),
         birthDate: fecha.value
     };
 
+    limpiarErrores();
+
+    let hayErrores = false;
+
+    if (datosNuevos.name.length < 3) {
+        mostrarErrorCampo(nombre, "Escribe tu nombre completo.");
+        hayErrores = true;
+    }
+
+    if (datosNuevos.email === "") {
+        mostrarErrorCampo(correo, "El correo es obligatorio.");
+        hayErrores = true;
+    } else if (!datosNuevos.email.includes("@") || !datosNuevos.email.includes(".")) {
+        mostrarErrorCampo(correo, "Escribe un correo electrónico válido.");
+        hayErrores = true;
+    }
+
+    if (!/^3\d{9}$/.test(datosNuevos.phone)) {
+        mostrarErrorCampo(telefono, "El teléfono debe tener 10 números y empezar por 3.");
+        hayErrores = true;
+    }
+
     const edad = calcularEdad(datosNuevos.birthDate);
 
     if (isNaN(edad) || edad < 0) {
-        mostrarError("Debes ingresar una fecha de nacimiento válida.");
+        mostrarErrorCampo(fecha, "Ingresa una fecha de nacimiento válida.");
+        hayErrores = true;
+    } else if (edad < 18) {
+        mostrarErrorCampo(fecha, "Debes ser mayor de 18 años.");
+        hayErrores = true;
+    }
+
+    if (hayErrores) {
         return;
     }
 
-    if (edad < 18) {
-        mostrarError("No puedes guardar esta fecha: debes ser mayor de 18 años.");
-        return;
-    }
-
+    btnGuardar.disabled = true;
 
     try {
+        const usuarioConEseCorreo = await obtenerUsuarioPorCorreo(datosNuevos.email);
+
+        if (usuarioConEseCorreo && usuarioConEseCorreo.id !== sesion.id) {
+            mostrarErrorCampo(correo, "Este correo ya lo tiene otro usuario.");
+            return;
+        }
+
         await actualizar("users", sesion.id, datosNuevos);
         actualizarSesion(datosNuevos);
         mostrarExito("Tus datos se actualizaron correctamente.");
 
     } catch {
         mostrarError("No fue posible guardar tus cambios. Inténtalo nuevamente.");
+    } finally {
+        btnGuardar.disabled = false;
     }
 });
 
 // Descarta los cambios y vuelve a mostrar los datos guardados.
 btnCancelar.addEventListener("click", function () {
+     limpiarErrores();
     cargarPerfil();
 });
