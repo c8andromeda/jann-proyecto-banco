@@ -110,6 +110,7 @@ formulario.addEventListener("submit", async function (event) {
             mostrarErrorCampo(correo, "Este correo ya lo tiene otro usuario.");
             return;
         }
+
         await actualizar("users", sesion.id, datosNuevos);
         actualizarSesion(datosNuevos);
         mostrarExito("Tus datos se actualizaron correctamente.");
@@ -123,5 +124,6 @@ formulario.addEventListener("submit", async function (event) {
 
 // Descarta los cambios y vuelve a mostrar los datos guardados.
 btnCancelar.addEventListener("click", function () {
+     limpiarErrores();
     cargarPerfil();
 });
