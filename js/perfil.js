@@ -191,7 +191,27 @@ formularioContrasena.addEventListener("submit", async function (event) {
         hayErrores = true;
     }
 
-    if (hayErrores) {
+     if (hayErrores) {
         return;
+    }
+
+    btnActualizarContrasena.disabled = true;
+
+    try {
+        const usuario = await obtener(`users/${sesion.id}`);
+
+        if (usuario.password !== actual) {
+            mostrarErrorCampo(contrasenaActual, "La contraseña actual no es correcta.");
+            return;
+        }
+
+        await actualizar("users", sesion.id, { password: nueva });
+        formularioContrasena.reset();
+        mostrarExito("Tu contraseña se actualizó correctamente.");
+
+    } catch {
+        mostrarError("No fue posible cambiar tu contraseña. Inténtalo nuevamente.");
+    } finally {
+        btnActualizarContrasena.disabled = false;
     }
 });
