@@ -125,7 +125,7 @@ formulario.addEventListener("submit", async function (event) {
     try {
         const usuarioConEseCorreo = await obtenerUsuarioPorCorreo(datosNuevos.email);
 
-        if (usuarioConEseCorreo && usuarioConEseCorreo.id !== sesion.id) {
+        if (usuarioConEseCorreo && String(usuarioConEseCorreo.id) !== String(sesion.id)) {
             mostrarErrorCampo(correo, "Este correo ya lo tiene otro usuario.");
             return;
         }

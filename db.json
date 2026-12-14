@@ -1,7 +1,7 @@
 {
   "users": [
     {
-      "id": 1,
+      "id": "1",
       "name": "Laura Gómez",
       "document": "1000000001",
       "birthDate": "1998-05-14",
@@ -12,7 +12,7 @@
       "createdAt": "2026-01-10T10:00:00Z"
     },
     {
-      "id": 2,
+      "id": "2",
       "name": "Laura 2",
       "document": "1000000002",
       "birthDate": "1998-05-14",
@@ -21,11 +21,22 @@
       "password": "Demo1234*",
       "role": "client",
       "createdAt": "2026-01-10T10:00:00Z"
+    },
+    {
+      "name": "Jose Londoño",
+      "document": "1034920043",
+      "birthDate": "2003-10-21",
+      "email": "joselondono@riwi.com",
+      "phone": "3022303435",
+      "password": "jose1234",
+      "role": "client",
+      "createdAt": "2026-12-14T21:15:33.687Z",
+      "id": "eN9KeV7jMrY"
     }
   ],
   "accounts": [
     {
-      "id": 1,
+      "id": "1",
       "userId": 1,
       "number": "4001234567",
       "type": "savings",
@@ -34,18 +45,27 @@
       "createdAt": "2026-01-10T10:05:00Z"
     },
     {
-      "id": 2,
+      "id": "2",
       "userId": 2,
       "number": "4001234565",
       "type": "savings",
-      "balance": 1500000,
+      "balance": 1854000,
       "status": "active",
       "createdAt": "2026-01-10T10:05:00Z"
+    },
+    {
+      "userId": "eN9KeV7jMrY",
+      "type": "savings",
+      "number": "457773360314",
+      "balance": 19646000,
+      "status": "active",
+      "createdAt": "2026-12-14T21:16:41.587Z",
+      "id": "xwZDu32dMW8"
     }
   ],
   "transactions": [
     {
-      "id": 1,
+      "id": "1",
       "accountId": 1,
       "type": "deposit",
       "amount": 500000,
@@ -53,6 +73,17 @@
       "targetAccount": null,
       "balanceAfter": 1500000,
       "date": "2026-01-10T10:10:00Z"
+    },
+    {
+      "balanceAfter": 19646000,
+      "accountId": "xwZDu32dMW8",
+      "targetAccount": 2,
+      "type": "transferencia",
+      "amount": 354000,
+      "description": "Transferencia a cuenta 4001234565",
+      "date": "2026-12-14T22:00:35.649Z",
+      "id": "fW7di7BtwyY"
     }
-  ]
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }

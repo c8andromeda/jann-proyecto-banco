@@ -55,7 +55,7 @@ export function formatearMoneda(valor) {
 
 // Oculta la cuenta y deja visibles solo los últimos 4 dígitos
 export function enmascararCuenta(numero) {
-    const cuenta = String(numero).replace(/̣\D/g, '')
+    const cuenta = String(numero).replace(/\D/g, '')
     if (cuenta.length < 10) {
         return 'Número de cuenta no válido';
     }
@@ -88,7 +88,7 @@ export async function generarNumeroCuenta() {
     do {
         number = Math.floor(100000000000 + Math.random() * 900000000000);
 
-        existe = data.some(item => item.number === number);
+        existe = data.some(item => String(item.number) === String(number));
 
     } while (existe);
 

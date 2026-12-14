@@ -90,33 +90,42 @@ export async function eliminar(recurso, id) {
 
 // Busca un usuario por su correo y devuelve sus datos o null si no existe.
 export async function obtenerUsuarioPorCorreo(correo) {
-    const usuarios = await obtener(`users?email=${encodeURIComponent(correo)}`);
+    const correoNormalizado = String(correo ?? "").trim().toLowerCase();
+    const usuarios = await obtener("users");
 
-    if (usuarios.length > 0) {
-        return usuarios[0];
-    } else {
-        return null;
-    }
+    return usuarios.find(
+        (usuario) => String(usuario.email ?? "").trim().toLowerCase() === correoNormalizado
+    ) ?? null;
+}
+
+
+// Busca un usuario por su documento y devuelve sus datos o null si no existe.
+export async function obtenerUsuarioPorDocumento(documento) {
+    const docNormalizado = String(documento ?? "").trim();
+    const usuarios = await obtener("users");
+
+    return usuarios.find(
+        (usuario) => String(usuario.document ?? "").trim() === docNormalizado
+    ) ?? null;
 }
 
 
 // Recibe el ID del usuario y devuelve un arreglo con sus cuentas.
 export async function obtenerCuentasPorUsuario(userId) {
-    const cuentas = await obtener(`accounts?userId=${encodeURIComponent(userId)}`);
+    const cuentas = await obtener("accounts");
 
-    return cuentas;
+    return cuentas.filter((cuenta) => String(cuenta.userId) === String(userId));
 }
 
 
 // Busca una cuenta por su número y devuelve sus datos o null si no existe.
 export async function obtenerCuentaPorNumero(numero) {
-    const cuentas = await obtener(`accounts?number=${encodeURIComponent(numero)}`);
+    const numeroNormalizado = String(numero ?? "").trim();
+    const cuentas = await obtener("accounts");
 
-    if (cuentas.length > 0) {
-        return cuentas[0];
-    } else {
-        return null;
-    }
+    return cuentas.find(
+        (cuenta) => String(cuenta.number ?? "").trim() === numeroNormalizado
+    ) ?? null;
 }
 
 
@@ -156,19 +165,16 @@ export async function cuentaBloqueadaPorId(id, cuentaLeida = null) {
 
 // Recibe el ID de una cuenta y devuelve un arreglo con sus transacciones.
 export async function obtenerTransaccionesPorCuenta(cuentaId) {
-    const transacciones = await obtener(`transactions?accountId=${encodeURIComponent(cuentaId)}`);
+    const transacciones = await obtener("transactions");
 
-    return transacciones;
+    return transacciones.filter((t) => String(t.accountId) === String(cuentaId));
 }
 
 export async function obtenerMovimientosCuenta(cuentaId) {
-    const movimientosOrigen = await obtenerTransaccionesPorCuenta(cuentaId);
-
-    const movimientosDestino = await obtener(
-        `transactions?targetAccount=${encodeURIComponent(cuentaId)}`
+    const transacciones = await obtener("transactions");
+    const movimientos = transacciones.filter(
+        (t) => String(t.accountId) === String(cuentaId) || String(t.targetAccount) === String(cuentaId)
     );
-
-    const movimientos = movimientosOrigen.concat(movimientosDestino);
 
     const idsVistos = [];
     const movimientosUnicos = [];
@@ -229,31 +235,30 @@ export async function obtenerMovimientosUsuario(userId) {
     }
 
     const idsCuentas = cuentas.map((cuenta) => String(cuenta.id));
+    const todasLasTransacciones = await obtener("transactions");
     const idsVistos = new Set();
     const movimientos = [];
 
-    for (const cuenta of cuentas) {
-        // Transacciones donde la cuenta es la dueña (accountId) o la receptora (targetAccount)
-        const grupos = await Promise.all([
-            obtenerTransaccionesPorCuenta(cuenta.id),
-            obtener(`transactions?targetAccount=${encodeURIComponent(cuenta.id)}`)
-        ]);
-
-        for (const transaccion of grupos.flat()) {
-            // Evita repetir una transacción que ya procesamos
-            if (idsVistos.has(transaccion.id)) {
-                continue;
-            }
-            idsVistos.add(transaccion.id);
-
-            const tipoMovimiento = clasificarMovimiento(transaccion, idsCuentas);
-            if (!tipoMovimiento) {
-                continue;
-            }
-
-            const { description, ...movimiento } = transaccion;
-            movimientos.push({ ...movimiento, tipoMovimiento });
+    for (const transaccion of todasLasTransacciones) {
+        const esDelUsuario = idsCuentas.includes(String(transaccion.accountId))
+            || idsCuentas.includes(String(transaccion.targetAccount));
+        if (!esDelUsuario) {
+            continue;
         }
+
+        // Evita repetir una transacción que ya procesamos
+        if (idsVistos.has(String(transaccion.id))) {
+            continue;
+        }
+        idsVistos.add(String(transaccion.id));
+
+        const tipoMovimiento = clasificarMovimiento(transaccion, idsCuentas);
+        if (!tipoMovimiento) {
+            continue;
+        }
+
+        const { description, ...movimiento } = transaccion;
+        movimientos.push({ ...movimiento, tipoMovimiento });
     }
 
     return movimientos.sort((a, b) => new Date(b.date) - new Date(a.date));
@@ -261,20 +266,83 @@ export async function obtenerMovimientosUsuario(userId) {
 
 // Decide si una transacción es ingreso o egreso para el usuario. Devuelve null si no le pertenece.
 function clasificarMovimiento(transaccion, idsCuentas) {
-    if (transaccion.type === "deposit") {
+    if (transaccion.type === "deposit" || transaccion.type === "deposito") {
         return "ingreso";
     }
 
     const origenEsDelUsuario = idsCuentas.includes(String(transaccion.accountId));
     const destinoEsDelUsuario = idsCuentas.includes(String(transaccion.targetAccount));
 
-    if (transaccion.type === "withdrawal" || origenEsDelUsuario) {
+    if (transaccion.type === "withdrawal" || transaccion.type === "retiro" || origenEsDelUsuario) {
         return "egreso";
     }
     if (destinoEsDelUsuario) {
         return "ingreso";
     }
     return null;
+}
+
+// Filtra una lista de movimientos por cuenta, tipo y rango de fechas.
+export function filtrarMovimientos(movimientos, { cuentaId = "", tipo = "", desde = "", hasta = "" } = {}) {
+    const fechaInicio = desde ? new Date(`${desde}T00:00:00`) : null;
+    const fechaFin = hasta ? new Date(`${hasta}T23:59:59.999`) : null;
+
+    return movimientos.filter((movimiento) => {
+        if (cuentaId) {
+            const coincideOrigen = String(movimiento.accountId) === String(cuentaId);
+            const coincideDestino = String(movimiento.targetAccount) === String(cuentaId);
+            if (!coincideOrigen && !coincideDestino) {
+                return false;
+            }
+        }
+
+        if (tipo) {
+            const esTransf = movimiento.type === "transfer" || movimiento.type === "transferencia";
+            if (tipo === "deposito" && movimiento.type !== "deposit" && movimiento.type !== "deposito") {
+                return false;
+            }
+            if (tipo === "retiro" && movimiento.type !== "withdrawal" && movimiento.type !== "retiro") {
+                return false;
+            }
+            if (tipo === "transferencia enviada") {
+                if (!esTransf) {
+                    return false;
+                }
+                const enviada = cuentaId
+                    ? String(movimiento.accountId) === String(cuentaId)
+                    : movimiento.tipoMovimiento === "egreso";
+                if (!enviada) {
+                    return false;
+                }
+            }
+            if (tipo === "transferencia recibida") {
+                if (!esTransf) {
+                    return false;
+                }
+                const recibida = cuentaId
+                    ? String(movimiento.targetAccount) === String(cuentaId)
+                    : movimiento.tipoMovimiento === "ingreso";
+                if (!recibida) {
+                    return false;
+                }
+            }
+        }
+
+        if (fechaInicio || fechaFin) {
+            const fechaMovimiento = new Date(movimiento.date);
+            if (Number.isNaN(fechaMovimiento.getTime())) {
+                return false;
+            }
+            if (fechaInicio && fechaMovimiento < fechaInicio) {
+                return false;
+            }
+            if (fechaFin && fechaMovimiento > fechaFin) {
+                return false;
+            }
+        }
+
+        return true;
+    });
 }
 
 // Registra una transacción y devuelve el movimiento creado por el servidor.

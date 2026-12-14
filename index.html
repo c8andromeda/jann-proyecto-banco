@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banco Andrómeda | Banca Personal y Digital en Colombia</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif']
+                    },
+                    colors: {
+                        primary: '#0057B8',
+                        secondary: '#003B71',
+                        accent: '#FFD200',
+                        'accent-hover': '#EBC000',
+                        background: '#F4F6F9',
+                        ink: '#191C1E',
+                        'ink-secondary': '#424752',
+                        'border-base': '#C2C6D4',
+                        success: '#006D39',
+                        error: '#BA1A1A',
+                        'primary-container': '#D6E4FF',
+                        'surface-low': '#EFF1F4'
+                    }
+                }
+            }
+        };
+    </script>
+</head>
+
+<body class="bg-background font-sans text-ink antialiased">
+    <!-- NAVBAR -->
+    <header class="sticky top-0 z-50 border-b border-border-base bg-white/95 backdrop-blur">
+        <nav class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" aria-label="Navegación principal">
+            <div class="flex h-16 items-center justify-between gap-4">
+                <a href="./index.html" class="flex items-center gap-2.5">
+                    <img src="./img/logo.jpeg" alt="Logo Banco Andrómeda" class="h-10 w-10 rounded-lg object-cover">
+                    <span class="text-lg font-bold tracking-tight text-secondary">Banco Andrómeda</span>
+                </a>
+
+                <div class="hidden items-center gap-1 lg:flex">
+                    <a href="#productos"
+                        class="rounded-lg px-3 py-2 text-sm font-medium text-ink-secondary transition hover:bg-surface-low hover:text-secondary">
+                        Productos
+                    </a>
+                    <a href="#simulador"
+                        class="rounded-lg px-3 py-2 text-sm font-medium text-ink-secondary transition hover:bg-surface-low hover:text-secondary">
+                        Simulador
+                    </a>
+                    <a href="#banca-digital"
+                        class="rounded-lg px-3 py-2 text-sm font-medium text-ink-secondary transition hover:bg-surface-low hover:text-secondary">
+                        Banca Digital
+                    </a>
+                    <a href="#seguridad"
+                        class="rounded-lg px-3 py-2 text-sm font-medium text-ink-secondary transition hover:bg-surface-low hover:text-secondary">
+                        Seguridad
+                    </a>
+                </div>
+
+                <div class="hidden items-center gap-2.5 lg:flex">
+                    <a href="./pages/registro.html"
+                        class="rounded-lg border border-border-base bg-white px-4 py-2 text-sm font-medium text-ink-secondary transition hover:bg-surface-low hover:text-secondary">
+                        Hazte cliente
+                    </a>
+                    <a href="./login.html" data-banca-cta
+                        class="inline-flex items-center rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-secondary shadow-sm transition hover:bg-accent-hover">
+                        <i class="bi bi-shield-lock mr-1.5"></i>
+                        Banca Virtual
+                    </a>
+                </div>
+
+                <button id="menuToggleBtn" type="button" aria-controls="mobileMenu" aria-expanded="false"
+                    aria-label="Abrir navegación"
+                    class="inline-flex items-center justify-center rounded-lg border border-border-base p-2 text-secondary transition hover:bg-surface-low lg:hidden">
+                    <i class="bi bi-list text-2xl leading-none"></i>
+                </button>
+            </div>
+
+            <!-- MENÚ MÓVIL -->
+            <div id="mobileMenu" class="hidden border-t border-border-base pb-4 pt-3 lg:hidden">
+                <div class="flex flex-col gap-1">
+                    <a href="#productos"
+                        class="rounded-lg px-3 py-2 text-sm font-medium text-ink-secondary hover:bg-surface-low hover:text-secondary">
+                        Productos
+                    </a>
+                    <a href="#simulador"
+                        class="rounded-lg px-3 py-2 text-sm font-medium text-ink-secondary hover:bg-surface-low hover:text-secondary">
+                        Simulador
+                    </a>
+                    <a href="#banca-digital"
+                        class="rounded-lg px-3 py-2 text-sm font-medium text-ink-secondary hover:bg-surface-low hover:text-secondary">
+                        Banca Digital
+                    </a>
+                    <a href="#seguridad"
+                        class="rounded-lg px-3 py-2 text-sm font-medium text-ink-secondary hover:bg-surface-low hover:text-secondary">
+                        Seguridad
+                    </a>
+                </div>
+                <div class="mt-3 flex flex-col gap-2 sm:flex-row">
+                    <a href="./pages/registro.html"
+                        class="flex-1 rounded-lg border border-border-base bg-white px-4 py-2.5 text-center text-sm font-medium text-ink-secondary hover:bg-surface-low">
+                        Hazte cliente
+                    </a>
+                    <a href="./login.html" data-banca-cta
+                        class="flex-1 rounded-lg bg-accent px-4 py-2.5 text-center text-sm font-semibold text-secondary hover:bg-accent-hover">
+                        <i class="bi bi-shield-lock mr-1.5"></i>
+                        Banca Virtual
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <!-- HERO -->
+        <section class="relative overflow-hidden bg-gradient-to-br from-secondary via-[#004A8F] to-primary py-14 text-white lg:py-20">
+            <div class="pointer-events-none absolute -right-24 -top-28 h-96 w-96 rounded-full bg-accent/15 blur-3xl"></div>
+            <div class="pointer-events-none absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-white/10 blur-3xl"></div>
+
+            <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+                    <div class="lg:col-span-6">
+                        <span
+                            class="inline-flex items-center rounded-full border border-accent/50 bg-accent/15 px-3.5 py-1 text-xs font-semibold text-accent">
+                            Inspirado en la banca tradicional colombiana • 100% en COP
+                        </span>
+
+                        <h1 class="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
+                            Tu dinero en buenas manos, con la agilidad de la banca digital.
+                        </h1>
+
+                        <p class="mt-4 text-base leading-relaxed text-white/80 sm:text-lg">
+                            Abre tu cuenta de ahorros o corriente en minutos, realiza transferencias sin enredos,
+                            consulta tus saldos consolidados y controla la seguridad de tus productos desde un solo lugar.
+                        </p>
+
+                        <div class="mt-7 flex flex-col gap-3 sm:flex-row">
+                            <a href="./pages/registro.html"
+                                class="inline-flex items-center justify-center rounded-lg bg-accent px-6 py-3 text-sm font-semibold text-secondary shadow-md transition hover:bg-accent-hover sm:text-base">
+                                Abrir cuenta gratis
+                                <i class="bi bi-arrow-right ml-2"></i>
+                            </a>
+                            <a href="./login.html" data-banca-cta
+                                class="inline-flex items-center justify-center rounded-lg border border-white/40 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20 sm:text-base">
+                                Ingresar a Banca Virtual
+                            </a>
+                        </div>
+
+                        <div class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/80">
+                            <span class="inline-flex items-center gap-1.5">
+                                <i class="bi bi-check-circle-fill text-accent"></i> $0 cuota de manejo
+                            </span>
+                            <span class="inline-flex items-center gap-1.5">
+                                <i class="bi bi-check-circle-fill text-accent"></i> Bloqueo instantáneo
+                            </span>
+                            <span class="inline-flex items-center gap-1.5">
+                                <i class="bi bi-check-circle-fill text-accent"></i> Comprobantes al instante
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- PREVISUALIZACIÓN CREATIVA DEL PRODUCTO -->
+                    <div class="lg:col-span-6">
+                        <div class="rounded-2xl border border-white/25 bg-white p-5 text-ink shadow-2xl sm:p-6">
+                            <div class="mb-4 flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <img src="./img/logo.jpeg" alt="" class="h-7 w-7 rounded-md object-cover">
+                                    <span class="text-sm font-semibold text-secondary">Andrómeda Personas</span>
+                                </div>
+                                <span
+                                    class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-success">
+                                    <i class="bi bi-shield-check"></i> Sesión protegida
+                                </span>
+                            </div>
+
+                            <div class="mb-4 rounded-xl bg-gradient-to-r from-secondary to-primary p-5 text-white">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div>
+                                        <span class="text-xs font-semibold uppercase tracking-wider text-accent">
+                                            Saldo consolidado
+                                        </span>
+                                        <p class="mt-1 text-2xl font-bold sm:text-3xl">$ 2.450.000 COP</p>
+                                        <p class="mt-1 text-xs text-white/80">Cuenta de Ahorros •••• 4567</p>
+                                    </div>
+                                    <span class="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-secondary">
+                                        Activa
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="mb-4 grid grid-cols-3 gap-2.5 text-center">
+                                <div class="rounded-xl border border-border-base/70 bg-background p-2.5">
+                                    <i class="bi bi-arrow-down-circle block text-lg text-success"></i>
+                                    <span class="mt-1 block text-xs font-semibold text-secondary">Depositar</span>
+                                </div>
+                                <div class="rounded-xl border border-border-base/70 bg-background p-2.5">
+                                    <i class="bi bi-send block text-lg text-primary"></i>
+                                    <span class="mt-1 block text-xs font-semibold text-secondary">Transferir</span>
+                                </div>
+                                <div class="rounded-xl border border-border-base/70 bg-background p-2.5">
+                                    <i class="bi bi-arrow-up-circle block text-lg text-amber-600"></i>
+                                    <span class="mt-1 block text-xs font-semibold text-secondary">Retirar</span>
+                                </div>
+                            </div>
+
+                            <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-secondary">
+                                Últimos movimientos
+                            </p>
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between rounded-lg bg-background px-3 py-2.5">
+                                    <div class="flex items-center gap-2.5">
+                                        <i class="bi bi-arrow-down-left-circle text-lg text-success"></i>
+                                        <div>
+                                            <p class="text-sm font-semibold text-ink">Depósito en cuenta</p>
+                                            <p class="text-xs text-ink-secondary">Hoy, 10:15 a. m.</p>
+                                        </div>
+                                    </div>
+                                    <span class="text-sm font-bold text-success">+$ 500.000</span>
+                                </div>
+                                <div class="flex items-center justify-between rounded-lg bg-background px-3 py-2.5">
+                                    <div class="flex items-center gap-2.5">
+                                        <i class="bi bi-arrow-left-right text-lg text-error"></i>
+                                        <div>
+                                            <p class="text-sm font-semibold text-ink">Transferencia a terceros</p>
+                                            <p class="text-xs text-ink-secondary">Ayer, 4:40 p. m.</p>
+                                        </div>
+                                    </div>
+                                    <span class="text-sm font-bold text-error">-$ 180.000</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FRANJA DE CONFIANZA -->
+        <section class="border-b border-border-base bg-white py-6">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                    <div class="flex items-center gap-3.5">
+                        <span
+                            class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary-container text-xl text-secondary">
+                            <i class="bi bi-lightning-charge"></i>
+                        </span>
+                        <div>
+                            <h2 class="text-sm font-bold text-ink">Operaciones al instante</h2>
+                            <p class="text-xs text-ink-secondary">Depósitos, retiros y giros sin filas.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3.5">
+                        <span
+                            class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary-container text-xl text-secondary">
+                            <i class="bi bi-piggy-bank"></i>
+                        </span>
+                        <div>
+                            <h2 class="text-sm font-bold text-ink">Sin cuota de manejo</h2>
+                            <p class="text-xs text-ink-secondary">Tu cuenta de ahorros desde $0 COP.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3.5">
+                        <span
+                            class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary-container text-xl text-secondary">
+                            <i class="bi bi-lock"></i>
+                        </span>
+                        <div>
+                            <h2 class="text-sm font-bold text-ink">Control en un clic</h2>
+                            <p class="text-xs text-ink-secondary">Bloquea y desbloquea cuando quieras.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3.5">
+                        <span
+                            class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary-container text-xl text-secondary">
+                            <i class="bi bi-receipt"></i>
+                        </span>
+                        <div>
+                            <h2 class="text-sm font-bold text-ink">Extractos y filtros</h2>
+                            <p class="text-xs text-ink-secondary">Historial por cuenta, tipo y fecha.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PRODUCTOS -->
+        <section id="productos" class="py-14 lg:py-20">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="mx-auto max-w-2xl text-center">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-primary">Portafolio Personas</span>
+                    <h2 class="mt-2 text-2xl font-bold text-ink sm:text-3xl">
+                        Soluciones diseñadas para tu día a día
+                    </h2>
+                    <p class="mt-3 text-sm text-ink-secondary sm:text-base">
+                        Inspirados en la solidez de la banca colombiana para acompañarte en tus metas de ahorro,
+                        manejo de flujo de caja y pagos digitales.
+                    </p>
+                </div>
+
+                <div class="mt-10 grid gap-6 md:grid-cols-3">
+                    <article
+                        class="flex flex-col rounded-xl border border-border-base bg-white p-6 transition hover:-translate-y-1 hover:border-primary hover:shadow-lg">
+                        <div class="mb-4 flex items-center justify-between">
+                            <span
+                                class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary-container text-2xl text-secondary">
+                                <i class="bi bi-piggy-bank"></i>
+                            </span>
+                            <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-success">
+                                Más popular
+                            </span>
+                        </div>
+                        <h3 class="text-lg font-bold text-secondary">Cuenta de Ahorros</h3>
+                        <p class="mt-2 text-sm text-ink-secondary">
+                            Administra tu dinero diario, recibe abonos y realiza transferencias entre cuentas
+                            propias o a terceros sin cuota de manejo.
+                        </p>
+                        <ul class="my-5 space-y-2 text-sm text-ink-secondary">
+                            <li><i class="bi bi-check2 mr-1.5 text-success"></i> Apertura desde $0 COP</li>
+                            <li><i class="bi bi-check2 mr-1.5 text-success"></i> Disponibilidad inmediata 24/7</li>
+                            <li><i class="bi bi-check2 mr-1.5 text-success"></i> Número único de 12 dígitos</li>
+                        </ul>
+                        <a href="./pages/registro.html"
+                            class="mt-auto inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition hover:bg-secondary">
+                            Abrir Cuenta de Ahorros
+                        </a>
+                    </article>
+
+                    <article
+                        class="flex flex-col rounded-xl border border-border-base bg-white p-6 transition hover:-translate-y-1 hover:border-primary hover:shadow-lg">
+                        <div class="mb-4 flex items-center justify-between">
+                            <span
+                                class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary-container text-2xl text-secondary">
+                                <i class="bi bi-bank"></i>
+                            </span>
+                            <span class="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
+                                Uso ágil
+                            </span>
+                        </div>
+                        <h3 class="text-lg font-bold text-secondary">Cuenta Corriente</h3>
+                        <p class="mt-2 text-sm text-ink-secondary">
+                            Pensada para pagos frecuentes, recaudo y administración ordenada de tus recursos
+                            personales o de tu actividad independiente.
+                        </p>
+                        <ul class="my-5 space-y-2 text-sm text-ink-secondary">
+                            <li><i class="bi bi-check2 mr-1.5 text-success"></i> Control detallado de movimientos</li>
+                            <li><i class="bi bi-check2 mr-1.5 text-success"></i> Transferencias verificadas por titular</li>
+                            <li><i class="bi bi-check2 mr-1.5 text-success"></i> Gestión directa desde Banca Virtual</li>
+                        </ul>
+                        <a href="./pages/registro.html"
+                            class="mt-auto inline-flex items-center justify-center rounded-lg border border-border-base bg-white px-4 py-2.5 text-sm font-medium text-ink-secondary transition hover:bg-surface-low hover:text-secondary">
+                            Solicitar Cuenta Corriente
+                        </a>
+                    </article>
+
+                    <article
+                        class="flex flex-col rounded-xl border border-border-base bg-white p-6 transition hover:-translate-y-1 hover:border-primary hover:shadow-lg">
+                        <div class="mb-4 flex items-center justify-between">
+                            <span
+                                class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary-container text-2xl text-secondary">
+                                <i class="bi bi-arrow-left-right"></i>
+                            </span>
+                            <span class="rounded-full bg-primary-container px-3 py-1 text-xs font-semibold text-secondary">
+                                Inmediato
+                            </span>
+                        </div>
+                        <h3 class="text-lg font-bold text-secondary">Transferencias y Retiros</h3>
+                        <p class="mt-2 text-sm text-ink-secondary">
+                            Envía dinero a tus cuentas o a otros clientes de Banco Andrómeda con resumen previo
+                            para confirmar y comprobante con referencia única.
+                        </p>
+                        <ul class="my-5 space-y-2 text-sm text-ink-secondary">
+                            <li><i class="bi bi-check2 mr-1.5 text-success"></i> Validación previa del titular destino</li>
+                            <li><i class="bi bi-check2 mr-1.5 text-success"></i> Reversión automática ante fallos</li>
+                            <li><i class="bi bi-check2 mr-1.5 text-success"></i> Comprobante detallado en pantalla</li>
+                        </ul>
+                        <a href="./login.html" data-banca-cta
+                            class="mt-auto inline-flex items-center justify-center rounded-lg border border-border-base bg-white px-4 py-2.5 text-sm font-medium text-ink-secondary transition hover:bg-surface-low hover:text-secondary">
+                            Operar en Banca Virtual
+                        </a>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- SIMULADOR INTERACTIVO DE META DE AHORRO -->
+        <section id="simulador" class="border-y border-border-base bg-white py-14 lg:py-20">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="rounded-2xl border border-border-base bg-background/50 p-6 sm:p-8 lg:p-10">
+                    <div class="grid items-center gap-8 lg:grid-cols-12">
+                        <div class="lg:col-span-7">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-primary">
+                                Planea tus objetivos
+                            </span>
+                            <h2 class="mt-1 text-2xl font-bold text-ink sm:text-3xl">
+                                Simulador de meta de ahorro en COP
+                            </h2>
+                            <p class="mt-2 text-sm text-ink-secondary sm:text-base">
+                                Calcula cuánto puedes acumular depositando de forma constante en tu Cuenta de Ahorros
+                                Banco Andrómeda sin costos ocultos.
+                            </p>
+
+                            <div class="mt-5 flex flex-wrap gap-2">
+                                <button type="button" data-meta-monto="200000" data-meta-plazo="12"
+                                    class="rounded-lg border border-border-base bg-surface-low px-3 py-1.5 text-xs font-medium text-primary transition hover:bg-primary-container">
+                                    Fondo de emergencia
+                                </button>
+                                <button type="button" data-meta-monto="350000" data-meta-plazo="12"
+                                    class="rounded-lg border border-border-base bg-surface-low px-3 py-1.5 text-xs font-medium text-primary transition hover:bg-primary-container">
+                                    Viaje en familia
+                                </button>
+                                <button type="button" data-meta-monto="600000" data-meta-plazo="24"
+                                    class="rounded-lg border border-border-base bg-surface-low px-3 py-1.5 text-xs font-medium text-primary transition hover:bg-primary-container">
+                                    Educación o proyecto
+                                </button>
+                            </div>
+
+                            <div class="mt-6">
+                                <div class="mb-2 flex items-center justify-between">
+                                    <label for="simuladorMonto" class="text-sm font-medium text-ink">
+                                        Ahorro mensual
+                                    </label>
+                                    <strong id="simuladorMontoLabel" class="text-base font-bold text-primary">
+                                        $ 300.000
+                                    </strong>
+                                </div>
+                                <input id="simuladorMonto" type="range" min="50000" max="2000000" step="50000"
+                                    value="300000" class="h-2 w-full cursor-pointer accent-primary">
+                                <div class="mt-1 flex justify-between text-xs text-ink-secondary">
+                                    <span>$ 50.000</span>
+                                    <span>$ 2.000.000</span>
+                                </div>
+                            </div>
+
+                            <div class="mt-5">
+                                <label for="simuladorPlazo" class="mb-1.5 block text-sm font-medium text-ink">
+                                    Plazo en meses
+                                </label>
+                                <select id="simuladorPlazo"
+                                    class="w-full rounded-lg border border-border-base bg-white px-3 py-2.5 text-sm text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
+                                    <option value="6">6 meses</option>
+                                    <option value="12" selected>12 meses</option>
+                                    <option value="18">18 meses</option>
+                                    <option value="24">24 meses</option>
+                                    <option value="36">36 meses</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-5">
+                            <div class="rounded-xl bg-gradient-to-br from-secondary to-primary p-6 text-white shadow-lg sm:p-7">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-accent">
+                                    Meta proyectada
+                                </span>
+                                <p id="simuladorTotal" class="my-3 text-3xl font-extrabold sm:text-4xl">
+                                    $ 3.600.000 COP
+                                </p>
+                                <p id="simuladorDetalle" class="mb-6 text-sm text-white/80">
+                                    Ahorrando $ 300.000 cada mes durante 12 meses sin cuota de manejo.
+                                </p>
+                                <a href="./pages/registro.html"
+                                    class="inline-flex w-full items-center justify-center rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-secondary transition hover:bg-accent-hover">
+                                    Empieza a ahorrar hoy
+                                    <i class="bi bi-arrow-right ml-2"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BANCA DIGITAL EN 3 PASOS -->
+        <section id="banca-digital" class="py-14 lg:py-20">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="mx-auto max-w-xl text-center">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-primary">Experiencia Digital</span>
+                    <h2 class="mt-2 text-2xl font-bold text-ink sm:text-3xl">Tu banco completo en 3 pasos</h2>
+                    <p class="mt-2 text-sm text-ink-secondary sm:text-base">
+                        Diseñado para que gestiones tus cuentas con claridad desde computador o celular.
+                    </p>
+                </div>
+
+                <div class="mt-10 grid gap-6 md:grid-cols-3">
+                    <div class="rounded-xl border border-border-base bg-white p-6">
+                        <div class="mb-3 flex items-center gap-3">
+                            <span
+                                class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-secondary">
+                                1
+                            </span>
+                            <h3 class="text-base font-bold text-ink">Crea tu perfil</h3>
+                        </div>
+                        <p class="text-sm text-ink-secondary">
+                            Regístrate con tu documento de identidad, correo y teléfono celular colombiano.
+                            Tus datos se validan al instante.
+                        </p>
+                    </div>
+
+                    <div class="rounded-xl border border-border-base bg-white p-6">
+                        <div class="mb-3 flex items-center gap-3">
+                            <span
+                                class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-secondary">
+                                2
+                            </span>
+                            <h3 class="text-base font-bold text-ink">Abre tus cuentas</h3>
+                        </div>
+                        <p class="text-sm text-ink-secondary">
+                            Elige entre Cuenta de Ahorros o Cuenta Corriente y obtén tu número de cuenta
+                            al instante sin trámites presenciales.
+                        </p>
+                    </div>
+
+                    <div class="rounded-xl border border-border-base bg-white p-6">
+                        <div class="mb-3 flex items-center gap-3">
+                            <span
+                                class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-secondary">
+                                3
+                            </span>
+                            <h3 class="text-base font-bold text-ink">Mueve tu dinero</h3>
+                        </div>
+                        <p class="text-sm text-ink-secondary">
+                            Deposita, retira, transfiere entre cuentas propias o a terceros y consulta todos tus
+                            movimientos con filtros avanzados.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEGURIDAD -->
+        <section id="seguridad" class="pb-12">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="rounded-2xl border border-[#B6CEFA] bg-primary-container p-6 sm:p-8 lg:p-10">
+                    <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+                        <div class="max-w-3xl">
+                            <div class="mb-2 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-secondary">
+                                <i class="bi bi-shield-lock-fill text-base text-primary"></i>
+                                Seguridad Digital Banco Andrómeda
+                            </div>
+                            <h2 class="text-2xl font-bold text-ink">Tú tienes el control de cada operación</h2>
+                            <p class="mt-2 text-sm text-ink-secondary sm:text-base">
+                                Todas las páginas privadas están protegidas por verificación de sesión activa,
+                                confirmación explícita antes de mover dinero y bloqueo temporal inmediato de tus cuentas.
+                                Nunca compartas tu clave ni códigos de verificación.
+                            </p>
+                        </div>
+                        <div class="shrink-0">
+                            <a href="./login.html" data-banca-cta
+                                class="inline-flex items-center justify-center rounded-lg bg-primary px-6 py-3 text-sm font-semibold text-white transition hover:bg-secondary">
+                                Acceder de forma segura
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA FINAL -->
+        <section class="pb-14 lg:pb-20">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="rounded-2xl bg-gradient-to-r from-secondary to-[#004E96] px-6 py-10 text-center text-white sm:px-10 sm:py-12">
+                    <h2 class="text-2xl font-bold sm:text-3xl">¿Listo para estrenar tu Banca Virtual?</h2>
+                    <p class="mx-auto mt-2 max-w-xl text-sm text-white/80 sm:text-base">
+                        Únete a Banco Andrómeda en menos de dos minutos o inicia sesión si ya tienes cuenta registrada.
+                    </p>
+                    <div class="mt-6 flex flex-wrap justify-center gap-3">
+                        <a href="./pages/registro.html"
+                            class="inline-flex items-center justify-center rounded-lg bg-accent px-6 py-3 text-sm font-semibold text-secondary transition hover:bg-accent-hover">
+                            Crear mi cuenta
+                        </a>
+                        <a href="./login.html" data-banca-cta
+                            class="inline-flex items-center justify-center rounded-lg border border-white/40 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/15">
+                            Iniciar sesión
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer id="atencion" class="bg-secondary py-12 text-white">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="grid gap-8 border-b border-white/20 pb-8 sm:grid-cols-2 lg:grid-cols-4">
+                <div>
+                    <div class="mb-3 flex items-center gap-2.5">
+                        <img src="./img/logo.jpeg" alt="Logo Banco Andrómeda" class="h-9 w-9 rounded-lg object-cover">
+                        <span class="text-lg font-bold">Banco Andrómeda</span>
+                    </div>
+                    <p class="text-sm text-white/75">
+                        Banca personal y digital en pesos colombianos (COP), inspirada en la tradición y cercanía
+                        del Banco de Bogotá.
+                    </p>
+                </div>
+
+                <div>
+                    <h3 class="mb-3 text-sm font-bold uppercase tracking-wider text-white">Productos</h3>
+                    <ul class="space-y-2 text-sm text-white/80">
+                        <li><a href="#productos" class="transition hover:text-accent">Cuenta de Ahorros</a></li>
+                        <li><a href="#productos" class="transition hover:text-accent">Cuenta Corriente</a></li>
+                        <li><a href="#simulador" class="transition hover:text-accent">Simulador de ahorro</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="mb-3 text-sm font-bold uppercase tracking-wider text-white">Canales Digitales</h3>
+                    <ul class="space-y-2 text-sm text-white/80">
+                        <li><a href="./login.html" class="transition hover:text-accent">Banca Virtual Personas</a></li>
+                        <li><a href="./pages/registro.html" class="transition hover:text-accent">Registro de clientes</a></li>
+                        <li><a href="./pages/dashboard.html" class="transition hover:text-accent">Panel de productos</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="mb-3 text-sm font-bold uppercase tracking-wider text-white">Atención y Seguridad</h3>
+                    <ul class="space-y-2 text-sm text-white/80">
+                        <li><i class="bi bi-telephone mr-2 text-accent"></i>Línea Nacional: 01 8000 518 877</li>
+                        <li><i class="bi bi-clock mr-2 text-accent"></i>Canales digitales 24/7</li>
+                        <li><i class="bi bi-shield-check mr-2 text-accent"></i>Entorno educativo simulado</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="flex flex-col items-center justify-between gap-2 pt-6 text-xs text-white/75 md:flex-row">
+                <p>© 2026 Banco Andrómeda. Proyecto educativo sin conexión a entidades financieras reales.</p>
+                <p>No ingreses contraseñas ni datos bancarios reales.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script type="module" src="./js/landing.js"></script>
+</body>
+
+</html>

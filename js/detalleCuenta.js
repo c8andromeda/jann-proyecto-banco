@@ -13,6 +13,7 @@ const contenedorError = document.getElementById("contenedorError");
 const mensajeError = document.getElementById("mensajeError");
 const contenedorMovimientos = document.getElementById("contenedorMovimientos");
 const tablaMovimientos = document.getElementById("tablaMovimientos");
+const btnTransferir = document.getElementById("btnTransferir");
 const btnBloquearCuenta = document.getElementById("btnBloquearCuenta");
 const iconoBloqueo = document.getElementById("iconoBloqueo");
 const textoBloqueo = document.getElementById("textoBloqueo");
@@ -31,6 +32,7 @@ function mostrarErrorDetalle(mensaje) {
 
 function mostrarEstadoBloqueo(cuenta) {
     if (cuenta.status === "active") {
+        btnTransferir.disabled = false;
         btnBloquearCuenta.className = "btn btn-danger";
         iconoBloqueo.className = "bi bi-lock";
         textoBloqueo.textContent = "Bloquear cuenta";
@@ -38,6 +40,7 @@ function mostrarEstadoBloqueo(cuenta) {
         avisoCuentaBloqueada.classList.add("d-none");
 
     } else if (cuenta.status === "blocked") {
+        btnTransferir.disabled = true;
         btnBloquearCuenta.className = "btn btn-success";
         iconoBloqueo.className = "bi bi-unlock";
         textoBloqueo.textContent = "Desbloquear cuenta";
@@ -246,6 +249,10 @@ async function cargarDetalleCuenta() {
         }
     }
 }
+
+btnTransferir.addEventListener("click", () => {
+    window.location.href = "./transferir.html";
+});
 
 btnBloquearCuenta.addEventListener("click", cambiarEstadoCuenta);
 
