@@ -85,7 +85,7 @@ h3 {
 
 a {
     text-decoration: none;
-    color: var(--color-white);
+    color: var(--color-primary);
 }
 
 /* Sidebar */
@@ -100,6 +100,11 @@ a {
     font-size: var(--font-md);
     padding: 10px 12px;
     border-radius: var(--radius-default);
+}
+
+.sidebar .nav-link:hover,
+.sidebar .nav-link.active {
+    background-color: rgba(255, 255, 255, 0.14);
 }
 
 .btn-menu {

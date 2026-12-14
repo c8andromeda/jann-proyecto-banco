@@ -55,10 +55,10 @@ function esTransferencia(movimiento) {
 }
 
 function esIngreso(movimiento, cuentaSeleccionada) {
-    if (movimiento.type === "deposit") {
+    if (movimiento.type === "deposit" || movimiento.type === "deposito") {
         return true;
     }
-    if (movimiento.type === "withdrawal") {
+    if (movimiento.type === "withdrawal" || movimiento.type === "retiro") {
         return false;
     }
 
@@ -71,10 +71,10 @@ function esIngreso(movimiento, cuentaSeleccionada) {
 }
 
 function obtenerNombreMovimiento(movimiento, ingreso) {
-    if (movimiento.type === "deposit") {
+    if (movimiento.type === "deposit" || movimiento.type === "deposito") {
         return "Depósito";
     }
-    if (movimiento.type === "withdrawal") {
+    if (movimiento.type === "withdrawal" || movimiento.type === "retiro") {
         return "Retiro";
     }
     if (esTransferencia(movimiento)) {
@@ -90,11 +90,12 @@ function obtenerDescripcion(movimiento) {
 function obtenerCuentaMovimiento(movimiento, ingreso, cuentaSeleccionada) {
     let idCuenta = cuentaSeleccionada;
     if (!idCuenta) {
-        if (movimiento.type === "deposit" || movimiento.type === "withdrawal") {
+        if (movimiento.type === "deposit" || movimiento.type === "deposito"
+            || movimiento.type === "withdrawal" || movimiento.type === "retiro") {
             idCuenta = movimiento.accountId;
         } else {
             idCuenta = ingreso
-                ? movimiento.targetAccount
+                ? (movimiento.targetAccount ?? movimiento.accountId)
                 : movimiento.accountId;
         }
     }

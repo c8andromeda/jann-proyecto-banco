@@ -1,4 +1,4 @@
-import { obtener, crear, obtenerUsuarioPorCorreo } from "./api.js";
+import { crear, obtenerUsuarioPorCorreo, obtenerUsuarioPorDocumento } from "./api.js";
 import { calcularEdad } from "./utils.js";
 import { mostrarError, mostrarExito } from "./alertas.js";
 
@@ -54,11 +54,9 @@ formulario.addEventListener("submit", async function (event) {
       return;
     }
 
-    const documentosExistentes = await obtener(
-      `users?document=${encodeURIComponent(documentoUsuario)}`,
-    );
+    const usuarioPorDocumento = await obtenerUsuarioPorDocumento(documentoUsuario);
 
-    if (documentosExistentes.length > 0) {
+    if (usuarioPorDocumento) {
       mostrarError("El documento de identidad ya está registrado.");
       return;
     }
