@@ -125,12 +125,32 @@ export async function obtenerCuentaPorId(id) {
     return await obtener(`accounts/${encodeURIComponent(id)}`);
 }
 
+// Actualiza el estado de una cuenta y devuelve la cuenta actualizada.
+export async function actualizarEstadoCuenta(id, estado) {
+    if (estado !== "active" && estado !== "blocked") {
+        throw new Error("Estado de cuenta inválido.");
+    }
 
-// Comprueba si una cuenta no está activa; puede reutilizar una cuenta recién leída.
+    return await actualizar("accounts", encodeURIComponent(id), {
+        status: estado
+    });
+}
+
+
+// Comprueba si una cuenta está bloqueada.
+export function cuentaBloqueada(cuenta) {
+    return cuenta.status === "blocked";
+}
+
+// Consulta la cuenta por su ID si no se proporciona una cuenta previamente leída.
 export async function cuentaBloqueadaPorId(id, cuentaLeida = null) {
     const cuenta = cuentaLeida ?? await obtenerCuentaPorId(id);
 
-    return !cuenta || cuenta.status !== "active";
+    if (!cuenta || cuenta.status !== "active") {
+        return true;
+    }
+
+    return false;
 }
 
 
@@ -139,6 +159,65 @@ export async function obtenerTransaccionesPorCuenta(cuentaId) {
     const transacciones = await obtener(`transactions?accountId=${encodeURIComponent(cuentaId)}`);
 
     return transacciones;
+}
+
+export async function obtenerMovimientosCuenta(cuentaId) {
+    const movimientosOrigen = await obtenerTransaccionesPorCuenta(cuentaId);
+
+    const movimientosDestino = await obtener(
+        `transactions?targetAccount=${encodeURIComponent(cuentaId)}`
+    );
+
+    const movimientos = movimientosOrigen.concat(movimientosDestino);
+
+    const idsVistos = [];
+    const movimientosUnicos = [];
+
+    for (const movimiento of movimientos) {
+        const id = String(movimiento.id);
+
+        if (!idsVistos.includes(id)) {
+            const tipoMovimiento = clasificarMovimientoCuenta(movimiento, cuentaId);
+
+            if (tipoMovimiento !== null) {
+                movimiento.tipoMovimiento = tipoMovimiento;
+
+                idsVistos.push(id);
+                movimientosUnicos.push(movimiento);
+            }
+        }
+    }
+
+    movimientosUnicos.sort((a, b) => {
+        const fechaA = new Date(a.date);
+        const fechaB = new Date(b.date);
+
+        return fechaB - fechaA;
+    });
+
+    return movimientosUnicos;
+}
+
+function clasificarMovimientoCuenta(movimiento, cuentaId) {
+    if (movimiento.type === "deposit") {
+        return "ingreso";
+    }
+
+    if (movimiento.type === "withdrawal" || movimiento.type === "retiro") {
+        return "egreso";
+    }
+
+    if (movimiento.type === "transfer" || movimiento.type === "transferencia") {
+        if (String(movimiento.accountId) === String(cuentaId)) {
+            return "egreso";
+        }
+
+        if (String(movimiento.targetAccount) === String(cuentaId)) {
+            return "ingreso";
+        }
+    }
+
+    return null;
 }
 
 // Devuelve los movimientos de todas las cuentas del usuario, vistos desde su perspectiva.

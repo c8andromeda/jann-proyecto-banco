@@ -1,3 +1,5 @@
+import { obtener } from './api.js';
+
 export function validarMonto(valor, saldo) {
     const texto = String(valor ?? "").trim();
 
@@ -90,5 +92,19 @@ export async function generarNumeroCuenta() {
 
     } while (existe);
 
+    number = String(number);
     return number;
+}
+
+export function validarCuenta(cuenta) {
+    return (
+        cuenta != null &&
+        cuenta.id != null &&
+        cuenta.userId != null &&
+        /^\d{10,}$/.test(String(cuenta.number)) &&
+        ["savings", "checking"].includes(cuenta.type) &&
+        typeof cuenta.balance === "number" &&
+        Number.isFinite(cuenta.balance) &&
+        ["active", "blocked"].includes(cuenta.status)
+    );
 }

@@ -5,11 +5,11 @@ import {
     enmascararCuenta
 } from "./utils.js";
 
-sessionStorage.setItem('user', 1);
-
+const detalleCuentas = document.getElementById('detalle-cuentas');
 const saludo = document.getElementById('saludo');
 const resumen = document.getElementById('resumen');
 const saldo = document.getElementById('saldo');
+const userR = JSON.parse(sessionStorage.getItem('sesion'))
 
 const accountsContainer = document.getElementById('accounts-container');
 const transactionsContainer = document.getElementById('transactions-container');
@@ -22,11 +22,9 @@ async function cargarMovimientos() {
             obtener('transactions')
         ]);
 
-        const userId = sessionStorage.getItem('user');
-
         // Filtramos las cuentas del usuario
         const cuentasUsuario = cuentas.filter(
-            cuenta => cuenta.userId == userId
+            cuenta => cuenta.userId == userR.id
         );
 
         // Obtenemos los identificadores de sus cuentas
@@ -145,12 +143,9 @@ async function cargarCuentas() {
     try {
         const cuentas = await obtener('accounts');
 
-        // Obtenemos el ID del usuario que inició sesión
-        const userId = sessionStorage.getItem('user');
-
         // Filtramos únicamente las cuentas del usuario
         const cuentasUsuario = cuentas.filter(
-            cuenta => cuenta.userId == userId
+            cuenta => cuenta.userId == userR.id
         );
 
         // Si el usuario no tiene cuentas
@@ -256,7 +251,7 @@ async function obtenerUsuario() {
     const data = await obtener('users');
 
     const user = data.find(element =>
-        element.id == sessionStorage.getItem('user')
+        element.id == userR.id
     );
 
     return user;
@@ -264,24 +259,11 @@ async function obtenerUsuario() {
 
 async function obtenerCuentas() {
     const data = await obtener('accounts');
-    const userId = Number(sessionStorage.getItem('user'));
+    const userId = Number(userR.id);
 
     return data.filter(account => account.userId === userId);
 }
 
-const user = await obtenerUsuario();
-
-saludo.textContent = `Hola, ${user.name}`
-
-const fechaActual = new Date();
-
-const fechaFormateada = fechaActual.toLocaleDateString('es-CO', {
-    day: '2-digit',
-    month: 'long',
-    year: 'numeric'
-});
-
-resumen.textContent = `Resumen de tus productos financieros al ${fechaFormateada}.`
 async function saldoConsolidado() {
     const accounts = await obtenerCuentas();
     const valConsolidado = accounts.reduce((accum, account) => {
@@ -297,10 +279,6 @@ async function saldoConsolidado() {
 
 }
 
-const saldoConso = await saldoConsolidado();
-saldo.textContent = `${saldoConso} COP`
-
-const detalleCuentas = document.getElementById('detalle-cuentas');
 
 function contarPorEstado(accounts) {
     const activas = accounts.filter(a => a.status === 'active').length;
@@ -312,16 +290,79 @@ function calcularSaldo(accounts) {
     return accounts.reduce((total, account) => total + account.balance, 0);
 }
 
-const accounts = await obtenerCuentas();
+async function inicializar() {
 
-saldo.textContent = `${formatearMoneda(calcularSaldo(accounts))} COP`;
+    // Verificamos si existe una sesión
+    if (!userR) {
+        alert("Inicia sesión para consultar tu información.");
 
-const { activas, bloqueadas } = contarPorEstado(accounts);
+        saludo.textContent = "Bienvenido";
+        resumen.textContent = "";
+        saldo.textContent = "$0 COP";
 
-detalleCuentas.textContent =
-    `Incluye ${activas} ${activas === 1 ? 'cuenta activa' : 'cuentas activas'}` +
-    ` y ${bloqueadas} ${bloqueadas === 1 ? 'cuenta bloqueada' : 'cuentas bloqueadas'} temporalmente.`;
+        accountsContainer.innerHTML = "";
+        transactionsContainer.innerHTML = "";
 
+        return;
+    }
 
-cargarCuentas();
-cargarMovimientos();
+    try {
+
+        // Obtenemos toda la información necesaria
+        const [user, accounts, transactions] = await Promise.all([
+            obtenerUsuario(),
+            obtenerCuentas(),
+            obtener('transactions')
+        ]);
+
+        // Filtramos los movimientos del usuario
+        const idsCuentas = accounts.map(account => String(account.id));
+
+        const movimientosUsuario = transactions.filter(
+            transaction => idsCuentas.includes(String(transaction.accountId))
+        );
+
+        // Actualizamos el saludo
+        saludo.textContent = `Hola, ${user.name}`;
+
+        // Actualizamos la fecha del resumen
+        const fechaActual = new Date();
+
+        const fechaFormateada = fechaActual.toLocaleDateString('es-CO', {
+            day: '2-digit',
+            month: 'long',
+            year: 'numeric'
+        });
+
+        resumen.textContent =
+            `Resumen de tus productos financieros al ${fechaFormateada}.`;
+
+        // Calculamos el saldo consolidado
+        const saldoTotal = calcularSaldo(accounts);
+
+        saldo.textContent =
+            `${formatearMoneda(saldoTotal)} COP`;
+
+        // Contamos las cuentas según su estado
+        const { activas, bloqueadas } = contarPorEstado(accounts);
+
+        detalleCuentas.textContent =
+            `Incluye ${activas} ${activas === 1 ? 'cuenta activa' : 'cuentas activas'}` +
+            ` y ${bloqueadas} ${bloqueadas === 1 ? 'cuenta bloqueada' : 'cuentas bloqueadas'} temporalmente.`;
+
+        // Cargamos las cuentas y los movimientos
+        await Promise.all([
+            cargarCuentas(),
+            cargarMovimientos()
+        ]);
+
+    } catch (error) {
+
+        console.error("Error al inicializar el dashboard:", error);
+
+        alert("No fue posible cargar la información del dashboard.");
+
+    }
+}
+
+inicializar();
