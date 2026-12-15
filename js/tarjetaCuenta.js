@@ -56,7 +56,7 @@ export function crearTarjetaCuenta(cuenta) {
                     <div class="d-flex justify-content-between">
                         ${estaBloqueada
             ? '<span class="text-danger">Operaciones restringidas</span>'
-            : '<a href="#" class="text-dark">Transferir</a>'
+            : '<a href="./transferir.html" class="text-dark">Transferir</a>'
         }
 
                         <a href="./detalleCuenta.html?id=${encodeURIComponent(cuenta.id)}" class="text-primary">

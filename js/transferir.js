@@ -341,6 +341,13 @@ numeroTerceroInput.addEventListener("input", () => {
     numeroTerceroInput.classList.remove("is-invalid");
 });
 
+numeroTerceroInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && modoDestino === "tercero" && !buscarCuentaBtn.disabled) {
+        event.preventDefault();
+        buscarCuentaTercero();
+    }
+});
+
 buscarCuentaBtn.addEventListener("click", buscarCuentaTercero);
 
 cuentaOrigenSelect.addEventListener("change", () => {

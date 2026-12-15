@@ -83,6 +83,6 @@ export async function mostrarComprobante({
     if (resultado.isConfirmed) {
         await onNuevaOperacion();
     } else if (resultado.dismiss === Swal.DismissReason.cancel) {
-        window.location.href = "../index.html";
+        window.location.href = new URL("../pages/dashboard.html", import.meta.url).href;
     }
 }
