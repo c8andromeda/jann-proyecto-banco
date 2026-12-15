@@ -15,6 +15,12 @@ const avisoFechas = document.getElementById("avisoFechas");
 const alerta = document.getElementById("alerta");
 const listaMovimientos = document.getElementById("listaMovimientos");
 const cantidadMovimientos = document.getElementById("cantidadMovimientos");
+const botonAnterior = document.getElementById("paginaAnterior");
+const botonSiguiente = document.getElementById("paginaSiguiente");
+const indicadorPagina = document.getElementById("indicadorPagina");
+
+const MOVIMIENTOS_POR_PAGINA = 10;
+let paginaActual = 1;
 
 const formatoFecha = new Intl.DateTimeFormat("es-CO", {
     dateStyle: "medium",
@@ -77,6 +83,10 @@ function obtenerNombreMovimiento(movimiento, ingreso) {
     return movimiento.type || "Movimiento";
 }
 
+function obtenerDescripcion(movimiento) {
+    return movimiento.description || movimiento.descripcion || "Sin descripción";
+}
+
 function obtenerCuentaMovimiento(movimiento, ingreso, cuentaSeleccionada) {
     let idCuenta = cuentaSeleccionada;
     if (!idCuenta) {
@@ -94,29 +104,53 @@ function obtenerCuentaMovimiento(movimiento, ingreso, cuentaSeleccionada) {
     return cuenta ? `Cuenta • ${cuenta.number}` : "Cuenta";
 }
 
+function paginar(lista, pagina, limite = MOVIMIENTOS_POR_PAGINA) {
+    const totalPaginas = Math.max(1, Math.ceil(lista.length / limite));
+    const paginaValida = Math.max(1, Math.min(pagina, totalPaginas));
+    const inicio = (paginaValida - 1) * limite;
+
+    return {
+        elementos: lista.slice(inicio, inicio + limite),
+        totalPaginas,
+        pagina: paginaValida
+    };
+}
+
+function actualizarPaginacion(totalPaginas) {
+    indicadorPagina.textContent = `Página ${paginaActual} de ${totalPaginas}`;
+    botonAnterior.disabled = paginaActual <= 1;
+    botonSiguiente.disabled = paginaActual >= totalPaginas;
+}
+
 function mostrarMovimientos(movimientos) {
     listaMovimientos.replaceChildren();
     cantidadMovimientos.textContent = `${movimientos.length} movimiento${movimientos.length === 1 ? "" : "s"}`;
 
+    const { elementos, totalPaginas, pagina } = paginar(movimientos, paginaActual);
+    paginaActual = pagina;
+    actualizarPaginacion(totalPaginas);
+
     if (movimientos.length === 0) {
         const fila = document.createElement("tr");
-        agregarCelda(fila, "No hay movimientos que coincidan con los filtros.", "text-center text-secondary py-4");
-        fila.firstElementChild.colSpan = 4;
+        agregarCelda(fila, "No hay movimientos", "text-center text-secondary py-4");
+        fila.firstElementChild.colSpan = 5;
         listaMovimientos.appendChild(fila);
         return;
     }
 
-    for (const movimiento of movimientos) {
+    const cuentaSeleccionada = cuentaFiltro.value;
+
+    for (const movimiento of elementos) {
         const fila = document.createElement("tr");
-        const cuentaSeleccionada = cuentaFiltro.value;
         const ingreso = esIngreso(movimiento, cuentaSeleccionada);
         const fecha = new Date(movimiento.date);
         const fechaTexto = Number.isNaN(fecha.getTime()) ? "Fecha no disponible" : formatoFecha.format(fecha);
         const monto = formatoMoneda.format(Number(movimiento.amount));
 
         agregarCelda(fila, fechaTexto);
-        agregarCelda(fila, obtenerNombreMovimiento(movimiento, ingreso));
+        agregarCelda(fila, obtenerDescripcion(movimiento));
         agregarCelda(fila, obtenerCuentaMovimiento(movimiento, ingreso, cuentaSeleccionada));
+        agregarCelda(fila, obtenerNombreMovimiento(movimiento, ingreso));
         agregarCelda(
             fila,
             `${ingreso ? "+" : "-"}${monto}`,
@@ -143,6 +177,11 @@ function aplicarFiltros() {
     mostrarMovimientos(movimientosFiltrados);
 }
 
+function cambiarPagina(desplazamiento) {
+    paginaActual += desplazamiento;
+    aplicarFiltros();
+}
+
 function cargarOpcionesCuentas() {
     for (const cuenta of cuentasUsuario) {
         const opcion = document.createElement("option");
@@ -152,13 +191,19 @@ function cargarOpcionesCuentas() {
     }
 }
 
-formularioFiltros.addEventListener("change", aplicarFiltros);
+formularioFiltros.addEventListener("change", () => {
+    paginaActual = 1;
+    aplicarFiltros();
+});
 
 botonLimpiar.addEventListener("click", () => {
     formularioFiltros.reset();
-    avisoFechas.classList.add("d-none");
+    paginaActual = 1;
     aplicarFiltros();
 });
+
+botonAnterior.addEventListener("click", () => cambiarPagina(-1));
+botonSiguiente.addEventListener("click", () => cambiarPagina(1));
 
 async function inicializar() {
     const sesion = obtenerSesion();
