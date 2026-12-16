@@ -80,19 +80,23 @@
                                                 Selecciona una cuenta de destino diferente.
                                             </div>
                                             <div id="saldoDestinoInfo" class="form-text d-none"></div>
+                                            <div id="destinoPropioInfo" class="form-text text-warning d-none"></div>
                                         </div>
 
                                         <div class="mb-3 d-none" id="destinoTerceroGroup">
                                             <label for="numeroTerceroInput" class="form-label">Número de cuenta</label>
-                                            <div class="input-group">
+                                            <div class="input-group has-validation">
                                                 <input type="text" id="numeroTerceroInput" class="form-control"
-                                                    inputmode="numeric" autocomplete="off" placeholder="Número de cuenta">
+                                                    inputmode="numeric" autocomplete="off" placeholder="Ej: 963055926203">
                                                 <button type="button" id="buscarCuentaBtn" class="btn btn-secondary">
                                                     Buscar
                                                 </button>
                                             </div>
                                             <div id="terceroFeedback" class="invalid-feedback">
                                                 Cuenta no encontrada.
+                                            </div>
+                                            <div class="form-text">
+                                                Ingresa el número de cuenta del destinatario y pulsa Buscar.
                                             </div>
                                             <div id="terceroEncontrado" class="alert alert-info mt-3 mb-0 d-none"
                                                 role="status" aria-live="polite">

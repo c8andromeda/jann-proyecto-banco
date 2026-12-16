@@ -144,6 +144,15 @@ a {
     --bs-btn-hover-color: var(--color-text-secondary);
     --bs-btn-hover-bg: var(--color-surface-low);
     --bs-btn-hover-border-color: var(--color-border);
+    --bs-btn-active-color: var(--color-white);
+    --bs-btn-active-bg: var(--color-primary);
+    --bs-btn-active-border-color: var(--color-primary);
+}
+
+.btn-check:checked + .btn-outline-secondary {
+    color: var(--color-white);
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
 }
 
 .btn-success {

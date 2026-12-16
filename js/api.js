@@ -110,6 +110,22 @@ export async function obtenerUsuarioPorDocumento(documento) {
 }
 
 
+// Busca un usuario por su ID y devuelve sus datos o null si no existe.
+export async function obtenerUsuarioPorId(id) {
+    try {
+        const usuario = await obtener(`users/${encodeURIComponent(id)}`);
+        if (usuario && usuario.id != null) {
+            return usuario;
+        }
+    } catch {
+        // Si falla la consulta directa, se busca en la colección completa.
+    }
+
+    const usuarios = await obtener("users");
+    return usuarios.find((usuario) => String(usuario.id) === String(id)) ?? null;
+}
+
+
 // Recibe el ID del usuario y devuelve un arreglo con sus cuentas.
 export async function obtenerCuentasPorUsuario(userId) {
     const cuentas = await obtener("accounts");
@@ -120,11 +136,15 @@ export async function obtenerCuentasPorUsuario(userId) {
 
 // Busca una cuenta por su número y devuelve sus datos o null si no existe.
 export async function obtenerCuentaPorNumero(numero) {
-    const numeroNormalizado = String(numero ?? "").trim();
+    const numeroNormalizado = String(numero ?? "").replace(/[\s-]/g, "").trim();
+    if (!numeroNormalizado) {
+        return null;
+    }
+
     const cuentas = await obtener("accounts");
 
     return cuentas.find(
-        (cuenta) => String(cuenta.number ?? "").trim() === numeroNormalizado
+        (cuenta) => String(cuenta.number ?? "").replace(/[\s-]/g, "").trim() === numeroNormalizado
     ) ?? null;
 }
 
