@@ -214,7 +214,7 @@ form.addEventListener("submit", async (event) => {
             return;
         }
 
-        const validacion = validarMonto(montoInput.value, cuenta.balance);
+        const validacion = validarMonto(montoInput.value);
         if (!validacion.valido) {
             montoFeedback.textContent = validacion.mensaje;
             montoInput.classList.add("is-invalid");

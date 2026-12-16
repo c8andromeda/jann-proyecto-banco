@@ -25,7 +25,7 @@ export function validarMonto(valor, saldo) {
         return { valido: false, mensaje: "El monto debe tener máximo 2 decimales." };
     }
 
-    if (monto > Number(saldo)) {
+    if (saldo !== undefined && saldo !== null && monto > Number(saldo)) {
         return { valido: false, mensaje: "El monto no puede superar el saldo disponible." };
     }
 

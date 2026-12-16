@@ -1,4 +1,4 @@
-const BASE_URL = "http://localhost:3000";
+const BASE_URL = "https://bd-banco-andromeda-production-ce6e4f46.up.railway.app";
 
 // Recibe el recurso(colección) que se quiere consultar y devuelve sus datos.
 export async function obtener(recurso) {
@@ -205,7 +205,7 @@ export async function obtenerMovimientosCuenta(cuentaId) {
 }
 
 function clasificarMovimientoCuenta(movimiento, cuentaId) {
-    if (movimiento.type === "deposit") {
+    if (movimiento.type === "deposit" || movimiento.type === "deposito") {
         return "ingreso";
     }
 

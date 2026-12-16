@@ -9,6 +9,7 @@ const fechaNacimiento = document.getElementById("exampleInputFecha");
 const correoElectronico = document.getElementById("exampleInputEmail");
 const telefono = document.getElementById("exampleInputTelefono");
 const contrasena = document.getElementById("exampleInputContrasena");
+const btnRegistrar = formulario.querySelector('button[type="submit"]');
 
 documento.addEventListener("input", function () {
   documento.value = documento.value.replace(/[^0-9]/g, "");
@@ -46,6 +47,8 @@ formulario.addEventListener("submit", async function (event) {
     return;
   }
 
+  btnRegistrar.disabled = true;
+
   try {
     const usuarioExistente = await obtenerUsuarioPorCorreo(correoUsuario);
 
@@ -82,5 +85,7 @@ formulario.addEventListener("submit", async function (event) {
   } catch (error) {
     console.error(error);
     mostrarError("No fue posible completar el registro. Inténtalo nuevamente.");
+  } finally {
+    btnRegistrar.disabled = false;
   }
 });

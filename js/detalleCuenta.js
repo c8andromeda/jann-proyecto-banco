@@ -75,7 +75,7 @@ function mostrarDetalleCuenta(cuenta) {
 }
 
 function obtenerNombreMovimiento(movimiento) {
-    if (movimiento.type === "deposit") {
+    if (movimiento.type === "deposit" || movimiento.type === "deposito") {
         return "Depósito";
     }
 

@@ -57,7 +57,7 @@ async function cargarPerfil() {
     }
 
     try {
-        const usuario = await obtener(`users/${sesion.id}`);
+        const usuario = await obtener(`users/${encodeURIComponent(sesion.id)}`);
 
         nombre.value = usuario.name;
         documento.value = usuario.document;
@@ -77,6 +77,9 @@ formulario.addEventListener("submit", async function (event) {
     event.preventDefault();
 
     const sesion = obtenerSesion();
+    if (!sesion) {
+        return;
+    }
 
     const datosNuevos = {
         name: nombre.value.trim(),
@@ -130,7 +133,7 @@ formulario.addEventListener("submit", async function (event) {
             return;
         }
 
-        await actualizar("users", sesion.id, datosNuevos);
+        await actualizar("users", encodeURIComponent(sesion.id), datosNuevos);
         actualizarSesion(datosNuevos);
         mostrarExito("Tus datos se actualizaron correctamente.");
 
@@ -165,6 +168,9 @@ formularioContrasena.addEventListener("submit", async function (event) {
     event.preventDefault();
 
     const sesion = obtenerSesion();
+    if (!sesion) {
+        return;
+    }
     const actual = contrasenaActual.value;
     const nueva = contrasenaNueva.value;
     const confirmar = contrasenaConfirmar.value;
@@ -198,14 +204,14 @@ formularioContrasena.addEventListener("submit", async function (event) {
     btnActualizarContrasena.disabled = true;
 
     try {
-        const usuario = await obtener(`users/${sesion.id}`);
+        const usuario = await obtener(`users/${encodeURIComponent(sesion.id)}`);
 
         if (usuario.password !== actual) {
             mostrarErrorCampo(contrasenaActual, "La contraseña actual no es correcta.");
             return;
         }
 
-        await actualizar("users", sesion.id, { password: nueva });
+        await actualizar("users", encodeURIComponent(sesion.id), { password: nueva });
         formularioContrasena.reset();
         mostrarExito("Tu contraseña se actualizó correctamente.");
 

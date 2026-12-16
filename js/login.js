@@ -5,6 +5,7 @@ import { guardarSesion, obtenerSesion } from "./session.js";
 const formulario = document.getElementById("loginForm");
 const correoElectronico = document.getElementById("loginEmail");
 const contrasena = document.getElementById("loginContrasena");
+const btnIngresar = formulario.querySelector('button[type="submit"]');
 const RUTA_DASHBOARD = "pages/dashboard.html";
 
 
@@ -25,6 +26,8 @@ formulario.addEventListener("submit", async function (event) {
         return;
     }
 
+    btnIngresar.disabled = true;
+
     try {
         const usuario = await obtenerUsuarioPorCorreo(correoUsuario);
 
@@ -39,5 +42,7 @@ formulario.addEventListener("submit", async function (event) {
 
     } catch {
         mostrarError("No fue posible iniciar sesión. Inténtalo nuevamente.");
+    } finally {
+        btnIngresar.disabled = false;
     }
 });
